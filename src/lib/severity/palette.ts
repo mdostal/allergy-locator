@@ -1,31 +1,20 @@
 /**
- * Per-allergen palette. Per the dataviz skill's rule ("assign categorical hues in
- * fixed order, never cycled... a 9th series is never a generated hue — it folds
- * into small multiples") this app can't guarantee all ~28 allergens are mutually
- * distinguishable by hue alone — 360°/28 ≈ 12.9° apart, well under the ~25-30°
- * separation CVD-safe distinguishability needs. That's a real, accepted limit at
- * this scale, not a bug to chase to zero: color is a visual accent, not the
- * source of truth — StateDetailPanel always lists the exact allergen name + tier
- * + value in text for every active allergen, which is what actually disambiguates
- * when two rings land on similar hues.
+ * Per-allergen and composite severity color scales.
  *
- * Given that limit, hues are spaced EVENLY around the full circle (360° / count)
- * rather than via a golden-angle walk — for a known, fixed count this gives
- * strictly better worst-case separation than golden angle's pseudo-random spread
- * (verified: a golden-angle sequence from grass's hue put a later allergen only
- * ~10° from grass, a visually-confirmed near-collision; even spacing guarantees
- * every pair is at least 360/N degrees apart). The tradeoff, accepted knowingly:
- * adding a 29th allergen reshuffles every hue rather than only appending one —
- * acceptable since no allergen's color is a memorized identity anywhere in this
- * app; the registry's `id`/`label` are the stable identifiers, not the color.
+ * - Single-allergen overlays (`intensityColor`): single-hue sequential ramps
+ *   with monotonic lightness (93% -> 28%) so magnitude always reads via
+ *   luminance, not hue alone.
+ * - Composite & care-access scale (`compositeColor`): colorblind-safe
+ *   perceptually monotonic sequential ramp moving from cool pale teal (#E2F4F0)
+ *   through seafoam teal (#68C7B8), warm ochre amber (#E5A93B), and burnt
+ *   terracotta (#D95F2B) to deep berry-crimson (#7F1D48). Avoids red-green
+ *   luminance collisions under deuteranopia, protanopia, and tritanopia.
  */
 
 const BASE_SATURATION = 68;
 const BASE_LIGHTNESS = 45;
 
-/** Grass is pinned to its established green (hue 142) for visual continuity with
- * the original validated-formula work; every other allergen spaces out from
- * there once the total count is known. */
+/** Grass is pinned to its established green (hue 142) for visual continuity. */
 const GRASS_HUE = 142;
 
 export function hueForIndex(index: number, total: number): number {
@@ -45,36 +34,98 @@ function parseHslHue(hslString: string): number {
 }
 
 /**
- * value: 0-100 severity. Returns a CSS hsl() string: low severity = a light tint of
- * the allergen's base hue, high severity = a fully saturated, darker shade — a
- * single-hue sequential ramp, per the dataviz skill's rule for magnitude encoding.
+ * value: 0-100 severity. Monotonic lightness sequential ramp (93% -> 28%).
  */
 export function intensityColor(baseColor: string, value: number): string {
   const hue = parseHslHue(baseColor);
   const clamped = Math.max(0, Math.min(100, value));
-  const lightness = 92 - (clamped / 100) * 60;
+  const lightness = 93 - (clamped / 100) * 65;
   return `hsl(${hue.toFixed(1)} ${BASE_SATURATION}% ${lightness.toFixed(1)}%)`;
 }
 
-export const NO_DATA_COLOR = "hsl(0 0% 88%)";
+const intensityFnCache = new Map<string, (value: number) => string>();
 
-/** Subtle, translucent click-target fill for city markers once a continuous
- * gradient (not the dot) carries the color signal -- visible enough to find
- * and click against either the light or dark map background, without
- * competing with the heatmap underneath. */
-export const HEATMAP_MARKER_FILL = "rgba(17, 24, 39, 0.5)";
+/** Stable cached colorizer per baseColor so React.memo on HeatmapLayer never
+ * re-interpolates on unrelated state updates like clicking a city. */
+export function getIntensityColorizer(baseColor: string): (value: number) => string {
+  let fn = intensityFnCache.get(baseColor);
+  if (!fn) {
+    fn = (value: number) => intensityColor(baseColor, value);
+    intensityFnCache.set(baseColor, fn);
+  }
+  return fn;
+}
+
+export const NO_DATA_COLOR = "hsl(150 8% 82%)";
+
+/** Subtle click-target fill for city markers over a continuous gradient. */
+export const HEATMAP_MARKER_FILL = "rgba(15, 28, 21, 0.56)";
+
+// Colorblind-safe sequential stops: [value, r, g, b]
+// Monotonic relative luminance from ~0.88 down to ~0.06 across 0 -> 100.
+const CVD_SAFE_STOPS: ReadonlyArray<readonly [number, number, number, number]> = [
+  [0, 226, 244, 240],   // #E2F4F0 minimal (cool pale mint-teal)
+  [25, 104, 199, 184],  // #68C7B8 low (seafoam teal)
+  [50, 229, 169, 59],   // #E5A93B moderate (warm ochre amber)
+  [75, 217, 95, 43],    // #D95F2B high (burnt terracotta)
+  [100, 127, 29, 72],   // #7F1D48 severe (deep berry-crimson)
+];
+
+export function compositeRgb(value: number): [number, number, number] {
+  const clamped = Math.max(0, Math.min(100, value));
+  for (let i = 0; i < CVD_SAFE_STOPS.length - 1; i++) {
+    const [v0, r0, g0, b0] = CVD_SAFE_STOPS[i];
+    const [v1, r1, g1, b1] = CVD_SAFE_STOPS[i + 1];
+    if (clamped <= v1) {
+      const t = (clamped - v0) / (v1 - v0);
+      return [
+        Math.round(r0 + (r1 - r0) * t),
+        Math.round(g0 + (g1 - g0) * t),
+        Math.round(b0 + (b1 - b0) * t),
+      ];
+    }
+  }
+  const last = CVD_SAFE_STOPS[CVD_SAFE_STOPS.length - 1];
+  return [last[1], last[2], last[3]];
+}
 
 /**
- * Mode 2's composite scale: green (good/low) -> red (bad/high). This is a single
- * continuous ramp (hue interpolates 142->0 as value rises), not a categorical
- * palette, so the dataviz skill's categorical-hue-count rule doesn't apply here —
- * per the skill's own scope note, a sequential/ramp scale is checked for lightness
- * monotonicity, which this satisfies (92% -> 32% as value rises, same as every
- * per-allergen ramp).
+ * Colorblind-safe composite severity ramp (teal -> amber -> terracotta -> berry-crimson).
+ * Separates tiers by both monotonic luminance and blue-yellow chroma so it stays
+ * legible under deuteranopia, protanopia, and tritanopia.
  */
 export function compositeColor(value: number): string {
-  const clamped = Math.max(0, Math.min(100, value));
-  const hue = GRASS_HUE - (GRASS_HUE / 100) * clamped; // 142 -> 0
-  const lightness = 90 - (clamped / 100) * 55;
-  return `hsl(${hue.toFixed(1)} 72% ${lightness.toFixed(1)}%)`;
+  const [r, g, b] = compositeRgb(value);
+  return `rgb(${r} ${g} ${b})`;
+}
+
+/** Parse rgb(...) or hsl(...) color string to packed little-endian ABGR Uint32
+ * for fast ImageData pixel rendering in HeatmapLayer. */
+export function cssColorToRgba(css: string): [number, number, number] {
+  const rgbMatch = css.match(/rgb\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+  if (rgbMatch) {
+    return [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])];
+  }
+  const hslMatch = css.match(/hsl\(\s*([\d.]+)[,\s]+([\d.]+)%[,\s]+([\d.]+)%/);
+  if (hslMatch) {
+    const h = ((Number(hslMatch[1]) % 360) + 360) % 360;
+    const s = Number(hslMatch[2]) / 100;
+    const l = Number(hslMatch[3]) / 100;
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [
+      Math.round((r + m) * 255),
+      Math.round((g + m) * 255),
+      Math.round((b + m) * 255),
+    ];
+  }
+  return [128, 128, 128];
 }

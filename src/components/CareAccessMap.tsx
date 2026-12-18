@@ -13,19 +13,6 @@ interface Props {
   selectedCityId: string | null;
 }
 
-/**
- * Livability Atlas dimension 2 (docs/ROADMAP.md) -- the second real dataset,
- * built deliberately as its OWN standalone map rather than forced into the
- * allergy MapView's mode/session state, per v5's plan (.pHive/planning/
- * roadmap.md) to prove out a second real case before generalizing the map
- * engine. Reuses BaseSvgMap/HeatmapLayer/CityMarker unchanged -- they were
- * already dataset-agnostic (just points + a colorForValue function).
- *
- * Unlike allergy, there's no county-grid densification for this dataset yet
- * (that was a turf/climate-specific pipeline) -- the gradient interpolates
- * only from the 168 city points, a real, honestly coarser resolution than
- * allergy's map.
- */
 export function CareAccessMap({ layer, onSelectCity, selectedCityId }: Props) {
   const heatmapPoints = useMemo(() => {
     return CITY_POINTS.map((point) => {
@@ -40,7 +27,7 @@ export function CareAccessMap({ layer, onSelectCity, selectedCityId }: Props) {
       onSelectCity={onSelectCity}
       selectedCityId={selectedCityId}
       heatmap={<HeatmapLayer points={heatmapPoints} colorForValue={compositeColor} />}
-      renderMarker={(point, isSelected) => {
+      renderMarker={(point, isSelected, activate) => {
         const result = getCareAccess(point.city.id, layer);
         const tooltip = result
           ? `${result.nearestFacility} (${result.facilityCity}) — ~${Math.round(result.driveMinutes)} min`
@@ -50,8 +37,9 @@ export function CareAccessMap({ layer, onSelectCity, selectedCityId }: Props) {
             point={point}
             isSelected={isSelected}
             fill={result ? HEATMAP_MARKER_FILL : NO_DATA_COLOR}
-            radius={isSelected ? 4 : 2.5}
+            radius={isSelected ? 4.5 : 2.6}
             tooltip={tooltip}
+            onActivate={activate}
           />
         );
       }}

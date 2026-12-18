@@ -3,44 +3,89 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 
-const OPTIONS = ["light", "dark", "system"] as const;
+const ORDER = ["system", "light", "dark"] as const;
+type ThemeChoice = (typeof ORDER)[number];
 
-/** A tri-state light/dark/system toggle, next-themes-backed (the same
- * class-based approach shadcn/Vercel templates ship by default). Cycles
- * through the three options on click, and shows the resolved theme so a
- * "system" pick still reads clearly as light or dark. */
+const LABELS: Record<ThemeChoice, string> = {
+  system: "Auto",
+  light: "Light",
+  dark: "Dark",
+};
+
 export function ThemeToggle() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  // Avoid a hydration mismatch: the server can't know the user's stored
-  // preference, so render nothing meaningful until mounted on the client. This
-  // is next-themes' own documented pattern for this exact problem.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
+  /* eslint-disable-next-line react-hooks/set-state-in-effect */
   useEffect(() => setMounted(true), []);
 
   if (!mounted) {
-    return <div className="h-7 w-24" aria-hidden />;
+    return (
+      <button
+        type="button"
+        disabled
+        aria-label="Color theme"
+        className="min-h-[40px] min-w-[78px] rounded-lg border border-border-default bg-surface-canvas px-3 py-1.5 text-xs font-medium text-text-muted"
+      >
+        Theme
+      </button>
+    );
   }
 
-  const current = theme ?? "system";
+  const current: ThemeChoice =
+    theme === "light" || theme === "dark" || theme === "system" ? theme : "system";
+  const next = ORDER[(ORDER.indexOf(current) + 1) % ORDER.length];
+  const resolvedLabel = resolvedTheme === "dark" ? "Dark" : "Light";
 
-  function cycle() {
-    const next = OPTIONS[(OPTIONS.indexOf(current as (typeof OPTIONS)[number]) + 1) % OPTIONS.length];
-    setTheme(next);
+  function handleToggle(e: React.MouseEvent<HTMLButtonElement>) {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+
+    if (!prefersReduced && typeof doc.startViewTransition === "function") {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX || rect.left + rect.width / 2;
+      const y = e.clientY || rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+      const transition = doc.startViewTransition(() => setTheme(next));
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 320,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            },
+          );
+        })
+        .catch(() => {});
+    } else {
+      setTheme(next);
+    }
   }
-
-  const icon = resolvedTheme === "dark" ? "🌙" : "☀️";
 
   return (
     <button
       type="button"
-      onClick={cycle}
-      className="flex items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
-      aria-label={`Theme: ${current}. Click to change.`}
+      onClick={handleToggle}
+      aria-label={`Color theme: ${LABELS[current]} (${resolvedLabel} active). Click to switch to ${LABELS[next]}.`}
+      title={`Theme: ${LABELS[current]} (${resolvedLabel} active) — switch to ${LABELS[next]}`}
+      className="ui-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-border-default bg-surface-canvas px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-subtle"
     >
-      <span aria-hidden>{icon}</span>
-      <span className="capitalize">{current}</span>
+      <span aria-hidden="true">{resolvedTheme === "dark" ? "☾" : "☀"}</span>
+      <span>{LABELS[current]}</span>
     </button>
   );
 }

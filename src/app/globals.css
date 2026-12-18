@@ -6,25 +6,188 @@
    explicit user choice always wins over system preference. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Brand & W3C design tokens (source: .pHive/brand/tokens.json) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface-canvas: #f7faf8;
+  --surface-card: #ffffff;
+  --surface-subtle: #eef4f0;
+  --border-default: #d3dfd8;
+  --border-strong: #a9bdb1;
+
+  --text-primary: #0f1c15;
+  --text-secondary: #384a40;
+  --text-muted: #3b4f43;
+  --text-link: #0e6b4c;
+
+  --brand-primary: #15803d;
+  --brand-primary-fg: #ffffff;
+  --brand-bright: #22c55e;
+  --accent-teal: #0f766e;
+
+  --badge-validated-bg: #dcfce7;
+  --badge-validated-fg: #14532d;
+  --badge-modeled-bg: #fef3c7;
+  --badge-modeled-fg: #78350f;
+  --danger-fg: #b91c1c;
+
+  --background: var(--surface-canvas);
+  --foreground: var(--text-primary);
+
+  --motion-fast: 140ms;
+  --motion-base: 240ms;
+  --motion-slow: 360ms;
+  --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --surface-canvas: #0b120e;
+  --surface-card: #121c16;
+  --surface-subtle: #19261e;
+  --border-default: #293b30;
+  --border-strong: #3e5748;
+
+  --text-primary: #f1f5f2;
+  --text-secondary: #c3d2c8;
+  --text-muted: #aec3b5;
+  --text-link: #4ade80;
+
+  --brand-primary: #22c55e;
+  --brand-primary-fg: #05160b;
+  --brand-bright: #4ade80;
+  --accent-teal: #5eead4;
+
+  --badge-validated-bg: #12301e;
+  --badge-validated-fg: #86efac;
+  --badge-modeled-bg: #33220b;
+  --badge-modeled-fg: #fcd34d;
+  --danger-fg: #fca5a5;
+
+  --background: var(--surface-canvas);
+  --foreground: var(--text-primary);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-card: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-link: var(--text-link);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-fg: var(--brand-primary-fg);
+  --color-accent-teal: var(--accent-teal);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+
+/* Crisp keyboard focus rings across all interactive elements */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Tactile controls & map layer transitions (reduced-motion safe) */
+.map-layer-fade {
+  transition: opacity var(--motion-base) var(--motion-ease);
+}
+
+.ui-surface-enter {
+  animation: uiFadeRise var(--motion-base) var(--motion-ease) both;
+}
+
+.ui-press {
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease);
+}
+
+.ui-press:active {
+  transform: scale(0.98);
+}
+
+@keyframes uiFadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dark-mode circular view-transition wipe (motion-vocabulary) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: themeWipe var(--motion-slow) var(--motion-ease) both;
+}
+
+@keyframes themeWipe {
+  from {
+    clip-path: circle(0 at var(--wipe-x, 50%) var(--wipe-y, 50%));
+  }
+  to {
+    clip-path: circle(150vmax at var(--wipe-x, 50%) var(--wipe-y, 50%));
+  }
+}
+
+/* Skip link for keyboard and screen-reader users */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  background: var(--brand-primary);
+  color: var(--brand-primary-fg);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0 0 0.5rem 0;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+/* Range inputs styled cleanly to match brand tokens */
+input[type="range"] {
+  accent-color: var(--brand-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-layer-fade,
+  .ui-press {
+    transition: none !important;
+  }
+  .ui-surface-enter {
+    animation: none !important;
+  }
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
 }

@@ -10,13 +10,6 @@ interface Props {
   onMonthChange: (month: number) => void;
 }
 
-/**
- * Story s7: pure UI animation over story s6's month-indexed scoring — no new
- * scoring logic here, just a play/pause loop that drives TimeframeControl's
- * month state on an interval. Reaching December loops back to January rather
- * than stopping dead, since this is meant to be watched on repeat (a city's
- * severity rising and falling through the year), not a one-shot animation.
- */
 export function YearPlayback({ month, onMonthChange }: Props) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<Speed>("Normal");
@@ -35,20 +28,26 @@ export function YearPlayback({ month, onMonthChange }: Props) {
   }, [playing, speed, onMonthChange]);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={() => setPlaying((p) => !p)}
         aria-label={playing ? "Pause year playback" : "Play the year"}
-        className="rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+        aria-pressed={playing}
+        className={`ui-press inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+          playing
+            ? "border-brand-primary bg-brand-primary text-brand-primary-fg"
+            : "border-border-default bg-surface-card text-text-primary hover:border-border-strong hover:bg-surface-subtle"
+        }`}
       >
-        {playing ? "⏸ Pause" : "▶ Play the year"}
+        <span aria-hidden="true">{playing ? "⏸" : "▶"}</span>
+        <span>{playing ? "Pause" : "Play the year"}</span>
       </button>
       <select
         aria-label="Playback speed"
         value={speed}
         onChange={(e) => setSpeed(e.target.value as Speed)}
-        className="rounded-md border border-zinc-200 bg-white px-2 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+        className="min-h-[36px] shrink-0 rounded-lg border border-border-default bg-surface-card px-2 py-1.5 text-xs font-medium text-text-primary hover:border-border-strong"
       >
         {(Object.keys(SPEEDS) as Speed[]).map((s) => (
           <option key={s} value={s}>

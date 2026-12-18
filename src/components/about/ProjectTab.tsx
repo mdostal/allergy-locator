@@ -8,11 +8,6 @@ interface Props {
   aboutV2: string;
 }
 
-/**
- * Ships BOTH ABOUT.md and ABOUT-v2.md content behind an in-page toggle, per the
- * user's explicit instruction ("ship about 1 and 2 with a toggle and I'll choose")
- * -- not a planner-chosen single variant.
- */
 export function ProjectTab({ aboutV1, aboutV2 }: Props) {
   const [variant, setVariant] = useState<"v1" | "v2">("v1");
 
@@ -21,17 +16,17 @@ export function ProjectTab({ aboutV1, aboutV2 }: Props) {
       <div
         role="radiogroup"
         aria-label="About copy variant"
-        className="mb-6 inline-flex rounded-lg border border-zinc-200 p-1 dark:border-zinc-800"
+        className="mb-6 inline-flex rounded-xl border border-border-default bg-surface-canvas p-1"
       >
         <button
           type="button"
           role="radio"
           aria-checked={variant === "v1"}
           onClick={() => setVariant("v1")}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+          className={`min-h-[36px] rounded-lg px-3 py-1.5 text-sm font-medium ${
             variant === "v1"
-              ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900"
-              : "text-zinc-600 dark:text-zinc-400"
+              ? "bg-brand-primary text-brand-primary-fg"
+              : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
           }`}
         >
           Copy variant 1
@@ -41,10 +36,10 @@ export function ProjectTab({ aboutV1, aboutV2 }: Props) {
           role="radio"
           aria-checked={variant === "v2"}
           onClick={() => setVariant("v2")}
-          className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+          className={`min-h-[36px] rounded-lg px-3 py-1.5 text-sm font-medium ${
             variant === "v2"
-              ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900"
-              : "text-zinc-600 dark:text-zinc-400"
+              ? "bg-brand-primary text-brand-primary-fg"
+              : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
           }`}
         >
           Copy variant 2

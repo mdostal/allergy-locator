@@ -8,76 +8,72 @@ interface Props {
   sensitivities: Record<string, number>;
 }
 
-/**
- * Story s8: generated on demand (a button), not recomputed on every slider
- * tick -- each report is a fresh 168-city x 12-month sweep (2016 composite
- * calls), cheap enough to run in one click but not something to run on every
- * render.
- */
 export function ReportPanel({ sensitivities }: Props) {
   const [report, setReport] = useState<Report | null>(null);
   const [showFullRanking, setShowFullRanking] = useState(false);
   const hasSensitivities = Object.values(sensitivities).some((v) => v > 0);
 
   return (
-    <div className="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
-      <div className="flex items-center justify-between">
-        <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Report</h3>
+    <div className="rounded-xl border border-border-default bg-surface-card p-4 text-sm shadow-sm">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-semibold text-text-primary">Report</h3>
         <button
           type="button"
           disabled={!hasSensitivities}
           onClick={() => setReport(generateReport(sensitivities))}
-          className="rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-300"
+          className="min-h-[34px] rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-medium text-brand-primary-fg hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
         >
           Generate report
         </button>
       </div>
 
       {!hasSensitivities && (
-        <p className="mt-2 text-zinc-500 dark:text-zinc-400">
+        <p className="mt-2 text-xs text-text-muted">
           Set a nonzero sensitivity above, then generate a report.
         </p>
       )}
 
       {hasSensitivities && !report && (
-        <p className="mt-2 text-zinc-500 dark:text-zinc-400">
-          Computed across all 168 cities x 12 months for your current sliders.
+        <p className="mt-2 text-xs text-text-muted">
+          Computed across all 168 cities &times; 12 months for your current sliders.
         </p>
       )}
 
       {report && (
         <div className="mt-3 space-y-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          <div className="rounded-lg bg-surface-subtle p-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Best time + place
             </p>
-            <p className="text-zinc-700 dark:text-zinc-300">
+            <p className="mt-1 text-text-primary">
               {report.bestTimePlace.city}, {report.bestTimePlace.state} in{" "}
-              {MONTH_NAMES[report.bestTimePlace.month - 1]} — score {report.bestTimePlace.value}/100
+              {MONTH_NAMES[report.bestTimePlace.month - 1]} — score{" "}
+              <span className="font-mono font-semibold tabular-nums">{report.bestTimePlace.value}/100</span>
             </p>
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Avoid entirely (no good season for you there)
             </p>
-            <ul className="mt-1 space-y-0.5 text-zinc-700 dark:text-zinc-300">
+            <ul className="mt-1.5 space-y-1 text-xs text-text-primary">
               {report.worstAvoid.map((c) => (
                 <li key={c.cityId}>
-                  {c.city}, {c.state} — best case still {c.floor}/100
+                  {c.city}, {c.state} — best case still{" "}
+                  <span className="font-mono tabular-nums">{c.floor}/100</span>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
               Notable seasonal windows
             </p>
-            <ul className="mt-1 space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className="mt-1.5 space-y-1 text-xs text-text-primary">
               {report.seasonalWindows.map((w) => (
                 <li key={w.cityId}>
-                  <span className="font-medium">
+                  <span className="font-semibold">
                     {w.city}, {w.state}
                   </span>{" "}
                   (avg {w.average}/100)
@@ -93,31 +89,31 @@ export function ReportPanel({ sensitivities }: Props) {
             <button
               type="button"
               onClick={() => setShowFullRanking((v) => !v)}
-              className="text-xs font-medium uppercase tracking-wide text-blue-600 hover:underline dark:text-blue-400"
+              className="text-xs font-semibold uppercase tracking-wide text-text-link hover:underline"
             >
               {showFullRanking ? "Hide" : "Show"} full ranking (all {report.fullRanking.length} cities)
             </button>
 
             {showFullRanking && (
-              <div className="mt-2 max-h-64 overflow-y-auto rounded-md border border-zinc-200 dark:border-zinc-800">
-                <table className="w-full table-fixed text-left text-[11px]">
-                  <thead className="sticky top-0 bg-zinc-50 dark:bg-zinc-900">
-                    <tr className="text-zinc-500 dark:text-zinc-400">
-                      <th className="w-6 px-1.5 py-1 font-medium">#</th>
-                      <th className="px-1.5 py-1 font-medium">City</th>
-                      <th className="w-9 px-1.5 py-1 font-medium">Avg</th>
-                      <th className="w-16 px-1.5 py-1 font-medium">Range</th>
+              <div className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-border-default">
+                <table className="w-full table-fixed text-left text-xs">
+                  <thead className="sticky top-0 bg-surface-subtle">
+                    <tr className="text-text-secondary">
+                      <th className="w-8 px-2 py-1.5 font-medium">#</th>
+                      <th className="px-2 py-1.5 font-medium">City</th>
+                      <th className="w-12 px-2 py-1.5 font-medium">Avg</th>
+                      <th className="w-20 px-2 py-1.5 font-medium">Range</th>
                     </tr>
                   </thead>
                   <tbody>
                     {report.fullRanking.map((c, i) => (
-                      <tr key={c.cityId} className="border-t border-zinc-100 dark:border-zinc-800">
-                        <td className="px-1.5 py-1 text-zinc-400 dark:text-zinc-500">{i + 1}</td>
-                        <td className="truncate px-1.5 py-1 text-zinc-700 dark:text-zinc-300">
+                      <tr key={c.cityId} className="border-t border-border-subtle">
+                        <td className="px-2 py-1.5 font-mono tabular-nums text-text-muted">{i + 1}</td>
+                        <td className="truncate px-2 py-1.5 text-text-primary">
                           {c.city}, {c.state}
                         </td>
-                        <td className="px-1.5 py-1 text-zinc-700 dark:text-zinc-300">{c.average}</td>
-                        <td className="whitespace-nowrap px-1.5 py-1 text-zinc-500 dark:text-zinc-400">
+                        <td className="px-2 py-1.5 font-mono tabular-nums text-text-primary">{c.average}</td>
+                        <td className="whitespace-nowrap px-2 py-1.5 font-mono tabular-nums text-text-secondary">
                           {c.best.value}–{c.worst.value}
                         </td>
                       </tr>
@@ -128,7 +124,7 @@ export function ReportPanel({ sensitivities }: Props) {
             )}
           </div>
 
-          <p className="text-xs italic text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs italic text-text-muted">
             Not medical advice — modeled from open climate/vegetation data, not ground-truth-fit
             for every allergen. One input among many, same as the map above.
           </p>

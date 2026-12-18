@@ -27,9 +27,10 @@ export function StateDetailPanel({ cityId, mode, activeAllergenIds, sensitivitie
   const { seasonStrength, combinationMethod } = settings;
   if (!cityId) {
     return (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        Click a city on the map to see its allergen detail.
-      </p>
+      <div className="rounded-xl border border-dashed border-border-default bg-surface-card p-4 text-sm text-text-muted">
+        Click any city on the map (or use Jump to city) to inspect its allergen score and climate
+        drivers.
+      </div>
     );
   }
 
@@ -39,31 +40,40 @@ export function StateDetailPanel({ cityId, mode, activeAllergenIds, sensitivitie
   if (mode === "composite") {
     const composite = getComposite(sensitivities, cityId, month ?? undefined, { seasonStrength, combinationMethod });
     return (
-      <div className="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
-        <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">
-          {city.city}, {city.state}
-        </h3>
+      <div className="ui-surface-enter rounded-xl border border-border-default bg-surface-card p-4 text-sm shadow-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-base font-semibold text-text-primary">
+            {city.city}, {city.state}
+          </h3>
+          {composite && (
+            <p className="font-mono text-base font-semibold tabular-nums text-text-primary">
+              Your score: {composite.value}/100
+            </p>
+          )}
+        </div>
         {!composite && (
-          <p className="mt-2 text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 text-text-muted">
             Set at least one sensitivity slider above zero to see your personalized score.
           </p>
         )}
         {composite && (
           <div className="mt-2 space-y-2">
-            <p className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
-              Your score: {composite.value}/100
-            </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-text-muted">
               Weighted by your sensitivity sliders. Never zero for a &ldquo;cure&rdquo;
               — places only tax you more or less.
             </p>
-            <ul className="mt-2 space-y-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <ul className="mt-2 grid gap-1 text-xs text-text-secondary sm:grid-cols-2">
               {composite.contributions.map((c) => {
                 const allergen = getAllergen(c.allergenId);
                 return (
-                  <li key={c.allergenId}>
-                    {allergen?.label ?? c.allergenId}: severity {c.severity}, your
-                    sensitivity {c.sensitivity}
+                  <li
+                    key={c.allergenId}
+                    className="rounded-md bg-surface-subtle px-2.5 py-1.5 tabular-nums"
+                  >
+                    <span className="font-medium text-text-primary">
+                      {allergen?.label ?? c.allergenId}
+                    </span>
+                    : severity {c.severity}, your sensitivity {c.sensitivity}
                   </li>
                 );
               })}
@@ -75,44 +85,46 @@ export function StateDetailPanel({ cityId, mode, activeAllergenIds, sensitivitie
   }
 
   return (
-    <div className="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
-      <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">
+    <div className="ui-surface-enter rounded-xl border border-border-default bg-surface-card p-4 text-sm shadow-sm">
+      <h3 className="text-base font-semibold text-text-primary">
         {city.city}, {city.state}
       </h3>
       {activeAllergenIds.length === 0 && (
-        <p className="mt-2 text-zinc-500 dark:text-zinc-400">
+        <p className="mt-2 text-text-muted">
           Toggle an allergen to see its severity here.
         </p>
       )}
-      <div className="mt-2 flex flex-col gap-4">
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
         {activeAllergenIds.map((allergenId) => {
           const allergen = getAllergen(allergenId);
           const severity = getSeverity(allergenId, cityId, month ?? undefined, seasonStrength);
           if (!allergen) return null;
 
           return (
-            <div key={allergenId}>
+            <div key={allergenId} className="rounded-lg bg-surface-subtle/70 p-3">
               {!severity && (
-                <p className="text-zinc-500 dark:text-zinc-400">
+                <p className="text-text-muted">
                   No {allergen.label.toLowerCase()} data for this city.
                 </p>
               )}
               {severity && (
-                <div className="space-y-1">
-                  <p className="text-zinc-700 dark:text-zinc-300">
-                    <span className="font-medium">{allergen.label}</span>:{" "}
-                    {severity.tier} ({severity.value}/100)
+                <div className="space-y-1.5">
+                  <p className="text-text-primary">
+                    <span className="font-semibold">{allergen.label}</span>:{" "}
+                    <span className="font-mono font-medium tabular-nums">
+                      {severity.tier} ({severity.value}/100)
+                    </span>
                     {severity.confidence === "modeled" && (
-                      <span className="ml-1 text-xs text-zinc-400">
+                      <span className="ml-1.5 text-xs text-text-muted">
                         — modeled, not ground-truth-validated
                       </span>
                     )}
                   </p>
-                  <p className="italic text-zinc-600 dark:text-zinc-400">
+                  <p className="text-xs italic text-text-secondary">
                     {severity.why}
                   </p>
                   {severity.components && (
-                    <ul className="space-y-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                    <ul className="space-y-0.5 pt-1 text-xs tabular-nums text-text-muted">
                       {Object.entries(severity.components).map(([key, value]) => (
                         <li key={key}>
                           {COMPONENT_LABELS[key] ?? key}: {value > 0 ? "+" : ""}

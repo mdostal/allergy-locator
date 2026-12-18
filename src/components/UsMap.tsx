@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { BaseSvgMap, CITY_POINTS } from "@/components/BaseSvgMap";
 import { CityMarker } from "@/components/CityMarker";
 import { HeatmapLayer } from "@/components/HeatmapLayer";
@@ -8,7 +8,11 @@ import { getAllergen, type AllergenDef } from "@/lib/allergens/registry";
 import { getSeverity } from "@/lib/severity/score";
 import { seasonMultiplier } from "@/lib/severity/season";
 import { COUNTY_POINTS } from "@/lib/geo/county-points";
-import { intensityColor, NO_DATA_COLOR, HEATMAP_MARKER_FILL } from "@/lib/severity/palette";
+import {
+  getIntensityColorizer,
+  NO_DATA_COLOR,
+  HEATMAP_MARKER_FILL,
+} from "@/lib/severity/palette";
 import type { ModelSettings } from "@/lib/model-settings";
 
 interface Props {
@@ -17,27 +21,16 @@ interface Props {
   selectedCityId: string | null;
   month: number | null;
   settings: ModelSettings;
+  overlay?: ReactNode;
 }
 
 interface AllergenLayer {
   allergen: AllergenDef;
   points: Array<{ x: number; y: number; value: number }>;
+  colorForValue: (value: number) => string;
 }
 
-/**
- * Mode 1: every active allergen renders on the SAME map (not separate small
- * multiples — an earlier round used small multiples per the dataviz skill's
- * categorical-hue-count guidance, but the user explicitly asked for one shared
- * map instead, so this overrides that). Every active allergen gets its own
- * continuous gradient surface (interpolated across all 168 cities + the
- * county grid, not colored dots — dots alone were the single biggest visual
- * weakness in the first version) stacked at partial opacity when 2+ are
- * active, per explicit user direction: "turning each on should enable
- * another with an opacity and basically overlapping heatmaps." Full detail
- * for every active allergen at the selected city is still in
- * StateDetailPanel, unabbreviated.
- */
-export function UsMap({ active, onSelectCity, selectedCityId, month, settings }: Props) {
+export function UsMap({ active, onSelectCity, selectedCityId, month, settings, overlay }: Props) {
   const { seasonStrength, idwPower, layerOpacity } = settings;
 
   const layers = useMemo<AllergenLayer[]>(() => {
@@ -51,9 +44,6 @@ export function UsMap({ active, onSelectCity, selectedCityId, month, settings }:
           return severity ? { x: point.x, y: point.y, value: severity.value } : null;
         }).filter((p): p is { x: number; y: number; value: number } => p !== null);
 
-        // The county grid (data/county-grid.json, see data/county-grid-
-        // methodology.md) densifies the interpolation far beyond the 168
-        // cities -- it never overrides them, only fills the gaps between them.
         const countyPoints = COUNTY_POINTS.map((point) => {
           const raw = point.scores[allergenId];
           if (raw === undefined) return null;
@@ -63,7 +53,11 @@ export function UsMap({ active, onSelectCity, selectedCityId, month, settings }:
           return { x: point.x, y: point.y, value };
         }).filter((p): p is { x: number; y: number; value: number } => p !== null);
 
-        return { allergen, points: [...cityPoints, ...countyPoints] };
+        return {
+          allergen,
+          points: [...cityPoints, ...countyPoints],
+          colorForValue: getIntensityColorizer(allergen.color),
+        };
       })
       .filter((l): l is AllergenLayer => l !== null);
   }, [active, month, seasonStrength]);
@@ -73,14 +67,15 @@ export function UsMap({ active, onSelectCity, selectedCityId, month, settings }:
       ariaLabel="US allergen severity map"
       onSelectCity={onSelectCity}
       selectedCityId={selectedCityId}
+      overlay={overlay}
       heatmap={
         layers.length > 0 ? (
           <>
-            {layers.map(({ allergen, points }) => (
+            {layers.map(({ allergen, points, colorForValue }) => (
               <HeatmapLayer
                 key={allergen.id}
                 points={points}
-                colorForValue={(value) => intensityColor(allergen.color, value)}
+                colorForValue={colorForValue}
                 opacity={layers.length <= 1 ? 1 : layerOpacity}
                 power={idwPower}
               />
@@ -88,9 +83,16 @@ export function UsMap({ active, onSelectCity, selectedCityId, month, settings }:
           </>
         ) : undefined
       }
-      renderMarker={(point, isSelected) => {
+      renderMarker={(point, isSelected, activate) => {
         if (layers.length === 0) {
-          return <CityMarker point={point} isSelected={isSelected} fill={NO_DATA_COLOR} />;
+          return (
+            <CityMarker
+              point={point}
+              isSelected={isSelected}
+              fill={NO_DATA_COLOR}
+              onActivate={activate}
+            />
+          );
         }
 
         const tooltip =
@@ -111,8 +113,9 @@ export function UsMap({ active, onSelectCity, selectedCityId, month, settings }:
             point={point}
             isSelected={isSelected}
             fill={HEATMAP_MARKER_FILL}
-            radius={isSelected ? 4 : 2.5}
+            radius={isSelected ? 4.5 : 2.6}
             tooltip={tooltip}
+            onActivate={activate}
           />
         );
       }}

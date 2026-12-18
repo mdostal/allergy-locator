@@ -16,11 +16,11 @@ export function MyStoryTab({
   return (
     <div className="flex flex-col gap-10">
       <MarkdownContent content={whyThisExists} />
-      <hr className="border-zinc-200 dark:border-zinc-800" />
+      <hr className="border-border-default" />
       <MarkdownContent content={myStory} />
-      <hr className="border-zinc-200 dark:border-zinc-800" />
+      <hr className="border-border-default" />
       <MarkdownContent content={immunotherapy} />
-      <hr className="border-zinc-200 dark:border-zinc-800" />
+      <hr className="border-border-default" />
       <MarkdownContent content={myAnswer} />
     </div>
   );
