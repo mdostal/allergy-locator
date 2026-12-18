@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Allergy Locator — Design Tokens Preview</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #F7FAF8; color: #0F1C15; padding: 32px; line-height: 1.5; }
+  h1, h2 { margin: 0 0 12px; letter-spacing: -0.02em; }
+  section { max-width: 960px; margin: 0 auto 36px; background: #FFF; border: 1px solid #D3DFD8; border-radius: 14px; padding: 24px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .swatch { border: 1px solid #D3DFD8; border-radius: 10px; overflow: hidden; font-size: 12px; }
+  .chip { height: 56px; }
+  .meta { padding: 8px 10px; }
+  .meta code { display: block; color: #4B5E53; font-size: 11px; }
+  .ramp { height: 28px; border-radius: 8px; background: linear-gradient(90deg, #E2F4F0 0%, #68C7B8 25%, #E5A93B 50%, #D95F2B 75%, #7F1D48 100%); margin-bottom: 8px; }
+  .ramp-labels { display: flex; justify-content: space-between; font-size: 12px; color: #4B5E53; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<section>
+  <h1>Allergy Locator — W3C Design Tokens</h1>
+  <p>Editorial botanical cartography palette with WCAG AA text pairs and a colorblind-safe sequential severity ramp.</p>
+</section>
+<section>
+  <h2>Colorblind-Safe Sequential Severity Ramp</h2>
+  <div class="ramp"></div>
+  <div class="ramp-labels"><span>0 Minimal (#E2F4F0)</span><span>25 Low (#68C7B8)</span><span>50 Moderate (#E5A93B)</span><span>75 High (#D95F2B)</span><span>100 Severe (#7F1D48)</span></div>
+</section>
+<section>
+  <h2>Core Brand &amp; Surface Tokens</h2>
+  <div class="swatches">
+    <div class="swatch"><div class="chip" style="background:#15803D"></div><div class="meta"><strong>Primary</strong><code>#15803D</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#22C55E"></div><div class="meta"><strong>Primary Bright</strong><code>#22C55E</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#0F766E"></div><div class="meta"><strong>Accent Teal</strong><code>#0F766E</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#F7FAF8"></div><div class="meta"><strong>Light Canvas</strong><code>#F7FAF8</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#0B120E"></div><div class="meta"><strong>Dark Canvas</strong><code>#0B120E</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#121C16"></div><div class="meta"><strong>Dark Card</strong><code>#121C16</code></div></div>
+  </div>
+</section>
+</body>
+</html>
