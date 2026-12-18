@@ -13,7 +13,7 @@ const E2E_URL = `http://localhost:${E2E_PORT}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   webServer: {
-    command: `pnpm build && pnpm start -- -p ${E2E_PORT}`,
+    command: `pnpm build && pnpm start -p ${E2E_PORT}`,
     url: E2E_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
