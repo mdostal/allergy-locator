@@ -7,12 +7,24 @@
 <meta name="description" content="Open-source interactive US allergen severity map built on USDA PLANTS, GBIF, and NOAA climate normals. Compare 168 US cities across all 12 months.">
 <meta property="og:title" content="Allergy Locator — Interactive US Allergen Severity Atlas">
 <meta property="og:description" content="Pick your allergens, see where in the US is best or worst for you. Built on open USDA, GBIF, and NOAA data. MIT licensed, zero tracking.">
-<meta property="og:image" content="https://mdostal.github.io/allergy-locator/assets/screenshot-hero.jpg">
+<meta property="og:image" content="https://mdostal.github.io/allergy-locator/assets/og.jpg">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Allergy Locator">
+<meta property="og:url" content="https://mdostal.github.io/allergy-locator/">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Allergy Locator: a US map coloured by grass-pollen severity across 168 cities, with the headline Pick your allergens. See where in the US is best for you.">
+<link rel="canonical" href="https://mdostal.github.io/allergy-locator/">
+<meta name="theme-color" content="#146356">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mdostal.github.io/allergy-locator/assets/og.jpg">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<!-- The kit stylesheet is only needed once an effect runs, so it loads without blocking first paint;
+     assets/motion.js waits for it before it starts the odometers. -->
+<link rel="stylesheet" href="assets/motion-kit.css" media="print" onload="this.media='all'" data-mk-css>
+<noscript><link rel="stylesheet" href="assets/motion-kit.css"></noscript>
 <script>
 (function(){
   try {
@@ -105,7 +117,6 @@ html {
   color: var(--txt);
   font-family: var(--font-sans);
   line-height: 1.55;
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -511,10 +522,17 @@ footer {
   gap: 12px;
 }
 
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion="reduce"]) { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+/* Motion tokens (the kit's defaults are overridden in assets/motion.css) and the scroll reveal. */
+.rv-wait { opacity: 0; transform: translateY(14px); }
+.rv-in { opacity: 1; transform: none; transition: opacity var(--mk-slow, 480ms) var(--mk-ease-out, ease-out), transform var(--mk-slow, 480ms) var(--mk-ease-out, ease-out); }
+@media (prefers-reduced-motion: reduce) { .rv-wait { opacity: 1; transform: none; } }
+html[data-motion="reduce"] .rv-wait { opacity: 1; transform: none; }
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 </style>
 </head>
 <body>
@@ -584,12 +602,12 @@ footer {
           </div>
           <img
             class="shot-img shot-light"
-            src="assets/screenshot-hero.jpg"
+            src="assets/screenshot-hero.webp" width="1200" height="750" loading="lazy" decoding="async"
             alt="Allergy Locator US map in light mode showing Grass severity across 168 cities with colorblind-safe legend."
           >
           <img
             class="shot-img shot-dark"
-            src="assets/screenshot-hero-dark.jpg"
+            src="assets/screenshot-hero-dark.webp" width="1200" height="750" loading="lazy" decoding="async"
             alt="Allergy Locator US map in dark mode showing Grass severity across 168 cities with colorblind-safe legend."
           >
           <div class="legend-strip">
@@ -608,15 +626,15 @@ footer {
       </div>
 
       <div class="facts-row" aria-label="Key numbers">
-        <div class="fact"><strong>168 cities</strong><span>+ county interpolation</span></div>
-        <div class="fact"><strong>29 allergens</strong><span>Grasses, weeds, trees, mold</span></div>
+        <div class="fact"><strong><span data-roll-from="000">168</span> cities</strong><span>+ county interpolation</span></div>
+        <div class="fact"><strong><span data-roll-from="00">29</span> allergens</strong><span>Grasses, weeds, trees, mold</span></div>
         <div class="fact"><strong>12 mo &amp; 365 d</strong><span>NOAA climate normals</span></div>
         <div class="fact"><strong>$0 static</strong><span>MIT &middot; zero tracking</span></div>
       </div>
     </div>
   </div>
 
-  <section id="how-it-works">
+  <section id="how-it-works" data-reveal>
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">How it works</div>
@@ -702,7 +720,7 @@ footer {
     </div>
   </section>
 
-  <section id="quickstart">
+  <section id="quickstart" data-reveal>
     <div class="wrap">
       <div class="section-head">
         <div class="kicker">Quickstart &amp; MCP</div>
@@ -774,7 +792,8 @@ npm install &amp;&amp; npm run dev
     <p>
       MIT licensed &middot; Built by <a href="https://mdostal.com" target="_blank" rel="noreferrer">Mathew Dostal</a> &middot;
       <a href="https://github.com/mdostal/allergy-locator" target="_blank" rel="noreferrer">Source on GitHub</a> &middot;
-      <a href="https://tools.mdostal.com/allergy-locator" target="_blank" rel="noreferrer">Open the live map</a>
+      <a href="https://tools.mdostal.com/allergy-locator" target="_blank" rel="noreferrer">Open the live map</a> &middot;
+      <a href="https://tools.mdostal.com" target="_blank" rel="noreferrer">More tools</a>
     </p>
     <p>USDA PLANTS &middot; GBIF &middot; NOAA &middot; HRSA &middot; Directional only, not medical advice.</p>
   </div>
@@ -782,7 +801,7 @@ npm install &amp;&amp; npm run dev
 
 <script>
 (function(){
-  // Theme toggle with reduced-motion-safe View Transition circular wipe
+  // Theme toggle
   var toggle = document.getElementById('theme-toggle');
   function syncThemeLabel() {
     var dark = document.documentElement.dataset.theme === 'dark';
@@ -797,22 +816,10 @@ npm install &amp;&amp; npm run dev
       try { localStorage.setItem('al-docs-theme', next); } catch (err) {}
       syncThemeLabel();
     }
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced && typeof document.startViewTransition === 'function') {
-      var rect = toggle.getBoundingClientRect();
-      var x = e.clientX || rect.left + rect.width / 2;
-      var y = e.clientY || rect.top + rect.height / 2;
-      var r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      var t = document.startViewTransition(apply);
-      t.ready.then(function() {
-        document.documentElement.animate(
-          { clipPath: ['circle(0px at '+x+'px '+y+'px)', 'circle('+r+'px at '+x+'px '+y+'px)'] },
-          { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
-        );
-      }).catch(function(){});
-    } else {
-      apply();
-    }
+    // assets/motion.js spreads the new theme from the button (the dostal-tools motion kit); without it,
+    // or under reduced motion, the theme just changes.
+    if (window.allergyThemeWipe) window.allergyThemeWipe(apply, e);
+    else apply();
   });
 
   // Capability tabs with arrow-key support
@@ -849,5 +856,6 @@ npm install &amp;&amp; npm run dev
   });
 })();
 </script>
+<script type="module" src="assets/motion.js"></script>
 </body>
 </html>
