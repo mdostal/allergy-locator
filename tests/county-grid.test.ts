@@ -19,7 +19,7 @@ describe("data/county-grid.json integrity (gradient-densification layer)", () =>
     for (const county of countyGrid.counties.slice(0, 200)) {
       expect(validZones.has(county.koppen)).toBe(true);
       for (const allergen of ALLERGENS) {
-        const value = county.scores[allergen.id];
+        const value = (county.scores as Record<string, number>)[allergen.id];
         expect(value).toBeGreaterThanOrEqual(0);
         expect(value).toBeLessThanOrEqual(100);
       }
