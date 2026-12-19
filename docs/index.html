@@ -362,6 +362,8 @@ a:hover { text-decoration: underline; }
 }
 .fact strong { display: block; font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .fact span { font-size: 0.8rem; color: var(--txt-muted); }
+/* The rolling number sits in a span inside the strong: keep the strong's type, not the caption's. */
+.fact strong span { font-size: inherit; color: inherit; }
 
 /* Sections */
 section { padding: 40px 0; border-top: 1px solid var(--border); }
