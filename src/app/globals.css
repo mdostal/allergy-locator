@@ -135,24 +135,17 @@ body {
   }
 }
 
-/* Dark-mode circular view-transition wipe (motion-vocabulary) */
-::view-transition-old(root),
-::view-transition-new(root) {
+/* Dark-mode wipe (dostal-tools motion kit): the new theme spreads from the toggle; the circle is animated from JS. */
+html.mk-wiping::view-transition-old(root),
+html.mk-wiping::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-
-::view-transition-new(root) {
-  animation: themeWipe var(--motion-slow) var(--motion-ease) both;
+html.mk-wiping::view-transition-old(root) {
+  z-index: 0;
 }
-
-@keyframes themeWipe {
-  from {
-    clip-path: circle(0 at var(--wipe-x, 50%) var(--wipe-y, 50%));
-  }
-  to {
-    clip-path: circle(150vmax at var(--wipe-x, 50%) var(--wipe-y, 50%));
-  }
+html.mk-wiping::view-transition-new(root) {
+  z-index: 1;
 }
 
 /* Skip link for keyboard and screen-reader users */

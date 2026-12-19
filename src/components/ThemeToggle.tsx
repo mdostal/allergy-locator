@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
+import { runThemeWipe } from "@/lib/motion";
 
 const ORDER = ["system", "light", "dark"] as const;
 type ThemeChoice = (typeof ORDER)[number];
@@ -38,42 +40,9 @@ export function ThemeToggle() {
   const resolvedLabel = resolvedTheme === "dark" ? "Dark" : "Light";
 
   function handleToggle(e: React.MouseEvent<HTMLButtonElement>) {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-    };
-
-    if (!prefersReduced && typeof doc.startViewTransition === "function") {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = e.clientX || rect.left + rect.width / 2;
-      const y = e.clientY || rect.top + rect.height / 2;
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
-      );
-      const transition = doc.startViewTransition(() => setTheme(next));
-      transition.ready
-        .then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 320,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              pseudoElement: "::view-transition-new(root)",
-            },
-          );
-        })
-        .catch(() => {});
-    } else {
-      setTheme(next);
-    }
+    // The dostal-tools motion kit's wipe. next-themes applies the theme in an effect: flush it so the
+    // wipe sees the new theme straight away. Reduced motion (OS or data-motion) just changes the theme.
+    runThemeWipe(() => flushSync(() => setTheme(next)), e);
   }
 
   return (
