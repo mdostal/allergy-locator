@@ -1,0 +1,100 @@
+# Allergy Locator — Brand System
+# Derived non-interactively from README.md, docs/index.html, and existing app surfaces.
+brand:
+  name: Allergy Locator
+  tagline: Pick your allergens. See where in the US is best — or worst — for you.
+  domain: tools.mdostal.com/allergy-locator
+  license: MIT (open source, zero tracking, public USDA/GBIF/NOAA data)
+
+assumptions:
+  - "Product is a public, zero-tracking, open-source interactive US allergen severity map."
+  - "Existing brand equity includes a deep forest-charcoal dark surface (#0B120E) and botanical emerald green accent (#16A34A / #22C55E), plus a simple leaf favicon placeholder."
+  - "Severity mapping must be colorblind-safe (deuteranopia, protanopia, tritanopia) and pass WCAG AA contrast in both light and dark modes."
+  - "Framing is strictly 'Directional, not medical advice' with honest validated vs. modeled confidence badges."
+
+personality:
+  statement: "Editorial botanical cartography — calm, evidence-led, honest about uncertainty, and immediately legible at a glance."
+  tone:
+    - clear-eyed
+    - scientific yet approachable
+    - transparent about confidence and limits
+    - calm and non-alarmist
+  anti_patterns:
+    - alarmist neon red sirens
+    - generic clinical hospital stock blue
+    - decorative motion that obscures data
+
+concept_directions:
+  - "Botanical map pin: a crisp geometric location pin formed by a stylized leaf and central vein in emerald green and deep pine charcoal"
+  - "Cartographic compass leaf: a minimalist directional compass needle integrated into a clean botanical leaf emblem in forest emerald and teal"
+  - "Topographic air badge: a clean geometric rounded-square atlas mark combining soft topographic contour arcs with a stylized leaf silhouette in emerald and deep pine"
+
+colors:
+  brand:
+    primary: "#15803D"          # Botanical emerald (AA on light surfaces)
+    primary_bright: "#22C55E"   # Vibrant leaf green (AA on dark surfaces)
+    primary_deep: "#0B120E"     # Deep forest charcoal
+    accent_teal: "#0F766E"      # Cartographic teal (low-severity anchor & secondary accent)
+  light:
+    bg: "#F8FAF9"
+    surface: "#FFFFFF"
+    surface_subtle: "#F1F5F3"
+    border: "#D5DFD9"
+    text_primary: "#0F1C15"
+    text_secondary: "#3D4F45"
+    text_muted: "#52635A"       # >= 5.9:1 on #FFFFFF and #F8FAF9
+    link: "#0F6B4E"             # >= 6.1:1 on #FFFFFF
+  dark:
+    bg: "#0B120E"
+    surface: "#121C16"
+    surface_subtle: "#19261E"
+    border: "#293B30"
+    text_primary: "#F1F5F2"
+    text_secondary: "#C0CFC5"
+    text_muted: "#95AA9C"       # >= 7.1:1 on #0B120E, >= 6.4:1 on #121C16
+    link: "#4ADE80"             # >= 11:1 on #0B120E
+  severity_ramp_cvd_safe:
+    # Monotonic lightness (93% -> 28%) + teal -> amber -> terracotta -> berry-crimson
+    minimal: "#E2F4F0"          # 0
+    low: "#68C7B8"              # 25
+    moderate: "#E5A93B"         # 50
+    high: "#D95F2B"             # 75
+    severe: "#7F1D48"           # 100
+  semantic:
+    validated_bg_light: "#DCFCE7"
+    validated_fg_light: "#14532D"
+    validated_bg_dark: "#12301E"
+    validated_fg_dark: "#86EFAC"
+    modeled_bg_light: "#FEF3C7"
+    modeled_fg_light: "#78350F"
+    modeled_bg_dark: "#33220B"
+    modeled_fg_dark: "#FCD34D"
+    danger_light: "#B91C1C"
+    danger_dark: "#FCA5A5"
+
+typography:
+  heading_font: "Geist, Space Grotesk, ui-sans-serif, system-ui, sans-serif"
+  body_font: "Geist, Inter, ui-sans-serif, system-ui, sans-serif"
+  mono_font: "Geist Mono, JetBrains Mono, ui-monospace, monospace"
+  scale:
+    display: "clamp(2rem, 4.5vw, 3.25rem)"
+    h1: "1.5rem"
+    h2: "1.125rem"
+    h3: "0.9375rem"
+    body: "0.875rem"
+    caption: "0.75rem"
+  numeric_variant: "tabular-nums"
+
+spacing:
+  unit: 4
+  radius_sm: "6px"
+  radius_md: "10px"
+  radius_lg: "14px"
+  radius_pill: "9999px"
+
+motion:
+  fast_ms: 140
+  base_ms: 240
+  slow_ms: 360
+  easing: "cubic-bezier(0.22, 0.61, 0.36, 1)"
+  reduced_motion: "All transitions snap cleanly to end state; opacity-only subtle crossfade max 80ms or disabled."

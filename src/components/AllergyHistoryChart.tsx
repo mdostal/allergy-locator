@@ -26,23 +26,6 @@ function formatFullDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
-/**
- * Renders once 2+ uploaded panels exist (a single point can't show a trend).
- * Two switchable views (explicit user direction: "another tab appears that
- * shows the full charting over time so we can see ALL of your allergy data
- * over time"):
- *   - "Chart": the compact trend line -- only allergens with a nonzero value
- *     in at least one snapshot get a line, since showing all ~29 registry
- *     entries mostly flat at zero would bury what actually matters.
- *   - "Full history": every allergen ever recorded in ANY snapshot (even an
- *     all-zero one), as a plain table -- the complete, unfiltered record. A
- *     blank cell means that allergen wasn't part of that particular upload,
- *     distinct from a real recorded 0.
- *
- * This is presented as prefacing future long-term, account-backed historical
- * tracking (see v4 in .pHive/planning/roadmap.md, explicitly deferred) --
- * everything here still works with zero accounts, browser-local only.
- */
 export function AllergyHistoryChart({ history }: Props) {
   const [view, setView] = useState<View>("chart");
 
@@ -79,13 +62,13 @@ export function AllergyHistoryChart({ history }: Props) {
   if (history.length < 2 || allAllergenIds.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-border-default bg-surface-card p-4 text-sm shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Your allergies over time</h3>
+        <h3 className="font-semibold text-text-primary">Your allergies over time</h3>
         <div
           role="tablist"
           aria-label="History view"
-          className="flex gap-1 rounded-md border border-zinc-200 p-0.5 dark:border-zinc-800"
+          className="flex gap-1 rounded-lg border border-border-default bg-surface-canvas p-0.5"
         >
           {VIEWS.map((option) => (
             <button
@@ -94,10 +77,10 @@ export function AllergyHistoryChart({ history }: Props) {
               role="tab"
               aria-selected={view === option.value}
               onClick={() => setView(option.value)}
-              className={`rounded px-2 py-0.5 text-xs font-medium ${
+              className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                 view === option.value
-                  ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900"
-                  : "text-zinc-600 dark:text-zinc-400"
+                  ? "bg-brand-primary text-brand-primary-fg"
+                  : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary"
               }`}
             >
               {option.label}
@@ -105,14 +88,14 @@ export function AllergyHistoryChart({ history }: Props) {
           ))}
         </div>
       </div>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="text-xs text-text-muted">
         From your {history.length} uploaded test{history.length === 1 ? "" : "s"}.
       </p>
 
       {view === "chart" ? (
         chartAllergenIds.length === 0 ? (
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Every recorded value is 0 so far -- nothing to trend yet. See the Full history tab for
+          <p className="text-xs text-text-muted">
+            Every recorded value is 0 so far — nothing to trend yet. See the Full history tab for
             everything recorded.
           </p>
         ) : (
@@ -146,7 +129,8 @@ export function AllergyHistoryChart({ history }: Props) {
                   x={p.x}
                   y={CHART_HEIGHT - 6}
                   textAnchor="middle"
-                  className="fill-zinc-400 text-[8px] dark:fill-zinc-500"
+                  fill="var(--text-muted)"
+                  className="text-[9px]"
                 >
                   {formatDate(p.date)}
                 </text>
@@ -158,11 +142,11 @@ export function AllergyHistoryChart({ history }: Props) {
                 const allergen = getAllergen(id);
                 if (!allergen) return null;
                 return (
-                  <span key={id} className="flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-300">
+                  <span key={id} className="flex items-center gap-1 text-xs text-text-secondary">
                     <span
-                      className="inline-block h-2 w-2 rounded-full"
+                      className="inline-block h-2.5 w-2.5 rounded-full"
                       style={{ backgroundColor: allergen.color }}
-                      aria-hidden
+                      aria-hidden="true"
                     />
                     {allergen.label}
                   </span>
@@ -172,13 +156,13 @@ export function AllergyHistoryChart({ history }: Props) {
           </>
         )
       ) : (
-        <div className="max-h-56 overflow-auto rounded-md border border-zinc-200 dark:border-zinc-800">
+        <div className="max-h-56 overflow-auto rounded-lg border border-border-default">
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-zinc-50 dark:bg-zinc-900">
-              <tr className="text-zinc-500 dark:text-zinc-400">
-                <th className="px-2 py-1 font-medium">Date</th>
+            <thead className="sticky top-0 bg-surface-subtle">
+              <tr className="text-text-secondary">
+                <th className="px-2 py-1.5 font-medium">Date</th>
                 {allAllergenIds.map((id) => (
-                  <th key={id} className="whitespace-nowrap px-2 py-1 font-medium">
+                  <th key={id} className="whitespace-nowrap px-2 py-1.5 font-medium">
                     {getAllergen(id)?.label ?? id}
                   </th>
                 ))}
@@ -186,12 +170,12 @@ export function AllergyHistoryChart({ history }: Props) {
             </thead>
             <tbody>
               {history.map((snapshot, i) => (
-                <tr key={i} className="border-t border-zinc-100 dark:border-zinc-800">
-                  <td className="whitespace-nowrap px-2 py-1 text-zinc-700 dark:text-zinc-300">
+                <tr key={i} className="border-t border-border-subtle">
+                  <td className="whitespace-nowrap px-2 py-1.5 text-text-primary">
                     {formatFullDate(snapshot.date)}
                   </td>
                   {allAllergenIds.map((id) => (
-                    <td key={id} className="px-2 py-1 tabular-nums text-zinc-700 dark:text-zinc-300">
+                    <td key={id} className="px-2 py-1.5 font-mono tabular-nums text-text-primary">
                       {snapshot.sensitivities[id] !== undefined ? snapshot.sensitivities[id] : "—"}
                     </td>
                   ))}

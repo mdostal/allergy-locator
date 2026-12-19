@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("BYO-key settings save, persist, validate, and clear -- no network call involved", async ({
   page,
+  baseURL,
 }) => {
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
@@ -32,6 +33,6 @@ test("BYO-key settings save, persist, validate, and clear -- no network call inv
   await expect(page.getByLabel("Anthropic API key")).toBeVisible();
 
   // Never touches the network -- this slice is storage-only, no LLM call yet.
-  const external = requests.filter((u) => !u.startsWith("http://localhost:3000"));
+  const external = requests.filter((u) => !u.startsWith(baseURL ?? "http://localhost:3000"));
   expect(external).toEqual([]);
 });

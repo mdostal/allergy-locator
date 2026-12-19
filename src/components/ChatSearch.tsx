@@ -11,16 +11,6 @@ interface Props {
 
 type Status = "idle" | "thinking" | "error";
 
-/**
- * Allergy-only slice of roadmap Phase 5 ("AI chat / natural-language
- * search"). The full cross-dimension version (crime, healthcare, cost)
- * waits on mapstack-us's composite -- this scopes to what this app can
- * actually answer today: setting an allergy view, using the same BYO-key
- * Claude pattern as photo/PDF panel upload (no project-held key, no server
- * proxy). This is additive to the existing URL-driven control surface
- * (story s9), not a replacement for it -- sliders/toggles/URL params still
- * work exactly as before.
- */
 export function ChatSearch({ onApply }: Props) {
   const [query, setQuery] = useState("");
   const [reply, setReply] = useState<string | null>(null);
@@ -52,12 +42,12 @@ export function ChatSearch({ onApply }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
-      <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Ask in plain language</h3>
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+    <div className="flex flex-col gap-2 text-sm">
+      <h3 className="font-semibold text-text-primary">Ask in plain language</h3>
+      <p className="text-xs leading-relaxed text-text-muted">
         e.g. &ldquo;I&rsquo;m badly allergic to ragweed and a bit to grass, show me June&rdquo;. Sets your
-        allergy view below — geographic modeling only, see the disclaimer below. Uses your own saved API
-        key (About &rarr; Methodology).
+        allergy view — geographic modeling only — see disclaimer below. Uses your own saved API key
+        (About &rarr; Methodology).
       </p>
       <div className="flex gap-2">
         <input
@@ -67,19 +57,19 @@ export function ChatSearch({ onApply }: Props) {
           onKeyDown={(e) => e.key === "Enter" && handleAsk()}
           placeholder="Describe your allergies..."
           aria-label="Describe your allergies in plain language"
-          className="flex-1 rounded-md border border-zinc-200 bg-white px-2 py-1.5 text-xs text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+          className="min-h-[36px] min-w-0 flex-1 rounded-lg border border-border-default bg-surface-canvas px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-muted"
         />
         <button
           type="button"
           onClick={handleAsk}
           disabled={status === "thinking" || !query.trim()}
-          className="rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-40 dark:bg-zinc-50 dark:text-zinc-900"
+          className="min-h-[36px] shrink-0 rounded-lg bg-brand-primary px-3 py-1.5 text-xs font-medium text-brand-primary-fg hover:bg-brand-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
         >
           {status === "thinking" ? "Thinking…" : "Ask"}
         </button>
       </div>
-      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-      {reply && <p className="text-xs text-zinc-600 dark:text-zinc-300">{reply}</p>}
+      {error && <p className="text-xs font-medium text-severity-high">{error}</p>}
+      {reply && <p className="text-xs text-text-secondary">{reply}</p>}
     </div>
   );
 }

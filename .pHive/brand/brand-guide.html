@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Allergy Locator — Brand Guide</title>
+<style>
+  :root { --bg:#0B120E; --card:#121C16; --border:#293B30; --txt:#F1F5F2; --muted:#99AFA1; --emerald:#22C55E; --teal:#68C7B8; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,sans-serif; padding:40px 24px; line-height:1.6; }
+  main { max-width:960px; margin:0 auto; display:grid; gap:28px; }
+  section { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:28px; }
+  h1,h2 { margin:0 0 12px; letter-spacing:-0.02em; }
+  p,li { color:var(--muted); }
+  a { color:#4ADE80; }
+  .mark-row { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:16px 0; }
+  .mark-box { padding:16px; border-radius:12px; display:flex; align-items:center; gap:12px; border:1px solid var(--border); }
+  .mark-box.light { background:#F7FAF8; color:#0F1C15; }
+  .ramp { height:24px; border-radius:8px; background:linear-gradient(90deg,#E2F4F0 0%,#68C7B8 25%,#E5A93B 50%,#D95F2B 75%,#7F1D48 100%); margin:12px 0 8px; }
+  .ramp-ticks { display:flex; justify-content:space-between; font-size:12px; font-family:ui-monospace,monospace; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Allergy Locator — Brand Guide</h1>
+    <p>Editorial botanical cartography: calm, evidence-led, honest about confidence, and immediately legible at a glance.</p>
+  </section>
+  <section>
+    <h2>1. Brand Essence &amp; Voice</h2>
+    <ul>
+      <li><strong>Core promise:</strong> Pick your allergens. See where in the US is best — or worst — for you.</li>
+      <li><strong>Non-negotiable framing:</strong> Directional, not medical advice. Validated vs. modeled confidence is always explicit.</li>
+      <li><strong>Zero-tracking open data:</strong> Public USDA PLANTS, GBIF, NOAA, and Census data; zero accounts or hidden API keys.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>2. Shipped Vector Mark</h2>
+    <div class="mark-row">
+      <div class="mark-box">
+        <img src="logo-mark.svg" width="56" height="56" alt="Allergy Locator mark on dark"/>
+        <strong>Dark surface</strong>
+      </div>
+      <div class="mark-box light">
+        <img src="logo-mark.svg" width="56" height="56" alt="Allergy Locator mark on light"/>
+        <strong>Light surface</strong>
+      </div>
+      <div class="mark-box">
+        <img src="logo-mark.svg" width="20" height="20" alt="Favicon scale preview"/>
+        <span>Favicon scale (20px)</span>
+      </div>
+    </div>
+  </section>
+  <section class="logos">
+    <h2>3. Logo Concepts (Exploration)</h2>
+    <p>12 image-backed candidates across 3 directions were generated with <code>gemini-nano-banana-3</code> and <code>grok-imagine-image</code>.</p>
+    <p><a href="logo-explorations/20261218T033317Z/contact-sheet.html">Open the contact sheet →</a></p>
+    <p>Selected winner recorded in <code>logo-explorations/20261218T033317Z/selected.yaml</code> (Direction 1, Candidate 0 — Botanical Map Pin), redrawn cleanly by hand as <code>logo-mark.svg</code>.</p>
+  </section>
+  <section>
+    <h2>4. Color System &amp; CVD-Safe Severity Ramp</h2>
+    <p>A monotonic-lightness Teal → Amber → Terracotta → Berry-Crimson ramp replaces the legacy red-green scale so every severity band stays readable under deuteranopia, protanopia, and tritanopia.</p>
+    <div class="ramp"></div>
+    <div class="ramp-ticks"><span>0 Minimal</span><span>25 Low</span><span>50 Moderate</span><span>75 High</span><span>100 Severe</span></div>
+  </section>
+  <section>
+    <h2>5. Typography</h2>
+    <p><strong>UI &amp; Headings:</strong> Geist / Space Grotesk · <strong>Monospace &amp; Scores:</strong> Geist Mono / JetBrains Mono with <code>tabular-nums</code>.</p>
+  </section>
+  <section>
+    <h2>6. Motion &amp; Accessibility</h2>
+    <p>Smooth crossfade on map layer and month transitions (140–240ms ease-out), crisp focus rings, WCAG AA contrast across light and dark themes, and full <code>prefers-reduced-motion</code> compliance.</p>
+  </section>
+</main>
+</body>
+</html>

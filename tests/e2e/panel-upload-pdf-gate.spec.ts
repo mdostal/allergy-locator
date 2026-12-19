@@ -14,6 +14,7 @@ const PDF_FIXTURE = path.join(__dirname, "fixtures", "fake.pdf");
 
 test("uploading a PDF with no saved API key is blocked with a helpful message, no network call", async ({
   page,
+  baseURL,
 }) => {
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
@@ -26,7 +27,7 @@ test("uploading a PDF with no saved API key is blocked with a helpful message, n
 
   await expect(page.getByText(/needs your own Anthropic API key/)).toBeVisible();
 
-  const external = requests.filter((u) => !u.startsWith("http://localhost:3000"));
+  const external = requests.filter((u) => !u.startsWith(baseURL ?? "http://localhost:3000"));
   expect(external).toEqual([]);
 });
 

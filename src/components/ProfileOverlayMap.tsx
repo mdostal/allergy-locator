@@ -21,13 +21,6 @@ interface Props {
   settings: ModelSettings;
 }
 
-/**
- * v3: blends 2+ saved profiles' composite severity into one map -- the
- * "worst-case" and "noisy-OR across people" views from ProfileCompare (see
- * lib/severity/combine-profiles.ts for the actual combination math). The
- * unblended "side-by-side" view instead renders two independent
- * <CompositeMap> instances directly in MapView, no combination needed.
- */
 export function ProfileOverlayMap({ profiles, combination, onSelectCity, selectedCityId, month, settings }: Props) {
   const { seasonStrength, combinationMethod, idwPower } = settings;
   const options = useMemo(() => ({ seasonStrength, combinationMethod }), [seasonStrength, combinationMethod]);
@@ -54,7 +47,7 @@ export function ProfileOverlayMap({ profiles, combination, onSelectCity, selecte
     }).filter((p): p is { x: number; y: number; value: number } => p !== null);
 
     return [...cityPoints, ...countyPoints];
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- combinedForCity closes over profiles/month/options, already listed below
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- combinedForCity closes over profiles/month/options
   }, [profiles, month, options, combination]);
 
   return (
@@ -65,15 +58,16 @@ export function ProfileOverlayMap({ profiles, combination, onSelectCity, selecte
       onSelectCity={onSelectCity}
       selectedCityId={selectedCityId}
       heatmap={<HeatmapLayer points={heatmapPoints} colorForValue={compositeColor} power={idwPower} />}
-      renderMarker={(point, isSelected) => {
+      renderMarker={(point, isSelected, activate) => {
         const value = combinedForCity(point.city.id);
         return (
           <CityMarker
             point={point}
             isSelected={isSelected}
             fill={value !== null ? HEATMAP_MARKER_FILL : NO_DATA_COLOR}
-            radius={isSelected ? 4 : 2.5}
+            radius={isSelected ? 4.5 : 2.6}
             tooltip={value !== null ? `combined score: ${value}/100` : undefined}
+            onActivate={activate}
           />
         );
       }}

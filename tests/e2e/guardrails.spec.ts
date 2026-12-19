@@ -2,11 +2,12 @@ import { test, expect } from "@playwright/test";
 
 test("zero network requests leave the origin on the core map path (open-source guardrail)", async ({
   page,
+  baseURL,
 }) => {
   const externalRequests: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
-    if (url.origin !== "http://localhost:3000") {
+    if (url.origin !== new URL(baseURL ?? "http://localhost:3000").origin) {
       externalRequests.push(request.url());
     }
   });

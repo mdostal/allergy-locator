@@ -7,16 +7,19 @@ import { defineConfig } from "@playwright/test";
 // server runs with basePath disabled (E2E_NO_BASE_PATH) instead of rewriting
 // ~41 call sites across the suite for a mechanical Next.js config detail.
 // basePath's own mechanics were verified separately -- see next.config.ts.
+const E2E_PORT = process.env.E2E_PORT ?? "3000";
+const E2E_URL = `http://localhost:${E2E_PORT}`;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   webServer: {
-    command: "pnpm build && pnpm start",
-    url: "http://localhost:3000",
+    command: `pnpm build && pnpm start -p ${E2E_PORT}`,
+    url: E2E_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: { E2E_NO_BASE_PATH: "1" },
   },
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: E2E_URL,
   },
 });

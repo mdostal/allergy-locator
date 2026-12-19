@@ -14,13 +14,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Leaf mark in this app's own real grass-severity green (hsl(142 68% 45%),
-// see lib/severity/palette.ts's GRASS_HUE -- the one validated, headline
-// allergen) on a dark rounded square. Real files under public/ (favicon.ico
-// /.svg, apple-touch-icon.png) rendered from this same design, replacing the
-// old data-URI-only favicon. basePath isn't auto-applied to metadata.icons
-// string paths (only to <Link>/<Image>/router navigation), so it's prefixed
-// explicitly here, matching next.config.ts's own basePath logic exactly.
 const BASE_PATH = process.env.E2E_NO_BASE_PATH ? "" : "/allergy-locator";
 
 export const metadata: Metadata = {
@@ -31,6 +24,8 @@ export const metadata: Metadata = {
     icon: [
       { url: `${BASE_PATH}/favicon.ico`, sizes: "any" },
       { url: `${BASE_PATH}/favicon.svg`, type: "image/svg+xml" },
+      { url: `${BASE_PATH}/favicon-32.png`, sizes: "32x32", type: "image/png" },
+      { url: `${BASE_PATH}/favicon-192.png`, sizes: "192x192", type: "image/png" },
     ],
     apple: `${BASE_PATH}/apple-touch-icon.png`,
   },
@@ -47,7 +42,10 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col bg-surface-canvas text-text-primary">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
           <DisclaimerFooter />
