@@ -20,11 +20,6 @@ honestly-labeled model is the right level of confidence to claim.
 import json
 import os
 
-DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
-
-with open(os.path.join(DATA_DIR, "cities.json")) as f:
-    CITIES = json.load(f)
-
 KOPPEN_ZONES = [
     "Cfa", "BSk", "Dfa", "Csb", "Dfb", "BWh", "BSh", "Csa", "Aw", "Cfb", "BWk", "Dsb", "Dfc",
 ]
@@ -171,7 +166,10 @@ def tier_for(score):
     return "worst"
 
 
-def build():
+def build(data_dir=None):
+    data_dir = data_dir or os.path.join(os.path.dirname(__file__), "..", "data")
+    with open(os.path.join(data_dir, "cities.json")) as f:
+        cities = json.load(f)
     allergens_meta = []
     scores = []
 
@@ -184,7 +182,7 @@ def build():
                 "confidence": "modeled",
             }
         )
-        for city in CITIES:
+        for city in cities:
             base = koppen_table.get(city["koppen"], 0)
             coastal_adj = coastal_bonus if city.get("coastal") else 0
             score = max(0, min(100, round(base + coastal_adj)))
@@ -201,7 +199,7 @@ def build():
                 }
             )
 
-    with open(os.path.join(DATA_DIR, "species-ranges.json")) as f:
+    with open(os.path.join(data_dir, "species-ranges.json")) as f:
         species_ranges = json.load(f)["species"]
 
     for allergen_id, label, category in ORIGINAL_PANEL_NON_GRASS:
@@ -215,7 +213,7 @@ def build():
         )
         present_states = set(species_ranges[SPECIES_RANGES_KEY[allergen_id]])
         koppen_table = CATEGORY_BASELINE[category]
-        for city in CITIES:
+        for city in cities:
             if city["state"] not in present_states:
                 score = 0
                 why = f"{label}: not listed present in {city['state']} (USDA PLANTS)"
@@ -235,11 +233,16 @@ def build():
                 }
             )
 
-    with open(os.path.join(DATA_DIR, "allergens.json"), "w") as f:
+    with open(os.path.join(data_dir, "allergens.json"), "w") as f:
         json.dump({"allergens": allergens_meta, "scores": scores}, f, indent=2)
+        f.write("\n")
 
-    print(f"Wrote {len(allergens_meta)} allergens x {len(CITIES)} cities = {len(scores)} scores")
+    print(f"Wrote {len(allergens_meta)} allergens x {len(cities)} cities = {len(scores)} scores")
 
 
 if __name__ == "__main__":
-    build()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Write allergens.json from cities.json in a data directory.")
+    parser.add_argument("--data-dir", help="directory with cities.json and species-ranges.json (default: this repo's data/)")
+    build(parser.parse_args().data_dir)

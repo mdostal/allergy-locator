@@ -69,12 +69,13 @@ def nearest_facility(city, facilities):
     }
 
 
-def main():
-    cities = json.loads((ROOT / "data/cities.json").read_text())
+def main(root=None):
+    root = Path(root) if root else ROOT
+    cities = json.loads((root / "data/cities.json").read_text())
     layers = {
-        "pediatric_cardiac": json.loads((ROOT / "data/hospitals-pediatric-cardiac.json").read_text()),
-        "pediatric_specialty": json.loads((ROOT / "data/hospitals-pediatric-specialty.json").read_text()),
-        "general": json.loads((ROOT / "data/hospitals-general.json").read_text()),
+        "pediatric_cardiac": json.loads((root / "data/hospitals-pediatric-cardiac.json").read_text()),
+        "pediatric_specialty": json.loads((root / "data/hospitals-pediatric-specialty.json").read_text()),
+        "general": json.loads((root / "data/hospitals-general.json").read_text()),
     }
 
     out = {
@@ -93,9 +94,13 @@ def main():
             record[layer_name] = nearest_facility(city, facilities)
         out[city["id"]] = record
 
-    (ROOT / "data/care-access.json").write_text(json.dumps(out, indent=2) + "\n")
+    (root / "data/care-access.json").write_text(json.dumps(out, indent=2) + "\n")
     print(f"Wrote data/care-access.json for {len(cities)} cities across {len(layers)} layers.")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Write data/care-access.json from the hospital lists and cities.json.")
+    parser.add_argument("--root", help="repo whose data/ holds cities.json and hospitals-*.json (default: this repo)")
+    main(parser.parse_args().root)

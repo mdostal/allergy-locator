@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:secrets": "node scripts/secret-scan.mjs"
+    "test:secrets": "node \"${DOSTAL_TOOLS_ROOT:-../dostal-tools}/secret-scan/secret-scan.mjs\""
   },
   "dependencies": {
     "d3-geo": "^3.1.1",
