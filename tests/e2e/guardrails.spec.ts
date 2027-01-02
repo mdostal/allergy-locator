@@ -36,7 +36,7 @@ test("every non-grass category produces a plausible, non-crashing result when to
     const austin = page.getByRole("button", { name: /Austin, TX/ }).first();
     await austin.click({ force: true });
     // A valid, in-range severity renders -- never a crash, never a raw NaN/undefined.
-    await expect(page.getByText(/modeled, not ground-truth-validated/).first()).toBeVisible();
+    await expect(page.getByText(/modeled, not fit to anyone's reactions/).first()).toBeVisible();
     await expect(page.getByText(/\(\d{1,3}\/100\)/).first()).toBeVisible();
     await page.getByRole("checkbox", { name: label }).uncheck();
   }

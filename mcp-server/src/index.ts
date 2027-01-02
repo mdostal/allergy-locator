@@ -7,8 +7,9 @@
  * Every tool here imports and calls the REAL functions the shipped app
  * itself runs (lib/severity/score.ts, lib/severity/composite.ts,
  * lib/reports/generate.ts) -- this is not a reimplementation or a
- * summary of the app's behavior, it's the same validated grass model
- * (MAE 2.3) and the same honestly-labeled modeled allergens an agent
+ * summary of the app's behavior, it's the same grass model (fit to one
+ * person's logged reactions, MAE 2.3 on that person only) and the same
+ * honestly-labeled modeled allergens an agent
  * would get by using the live map itself. A wrong/drifted duplicate
  * would be worse than not having this tool at all.
  *
@@ -31,6 +32,8 @@ import { getSeverity } from "@/lib/severity/score";
 import { getComposite } from "@/lib/severity/composite";
 import { generateReport } from "@/lib/reports/generate";
 
+import { NOT_MEDICAL_ADVICE } from "./notice";
+
 const LIVE_BASE_URL = "https://tools.mdostal.com/allergy-locator";
 const VALID_ALLERGEN_IDS = new Set(ALLERGENS.map((a) => a.id));
 const VALID_CITY_IDS = new Set(cities.map((c) => c.id));
@@ -39,6 +42,11 @@ const server = new McpServer({ name: "allergy-locator", version: "0.1.0" });
 
 function textResult(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] };
+}
+
+/** Every score or report leaves through here, so none can omit the notice. */
+function scoreResult(data: object) {
+  return textResult({ ...data, notice: NOT_MEDICAL_ADVICE });
 }
 
 function errorResult(message: string) {
@@ -61,7 +69,7 @@ server.registerTool(
   {
     title: "List allergens",
     description:
-      "List every allergen allergy-locator models (id, label, category, confidence). `confidence: \"validated\"` (grass only) means fit against real lived ground-truth reactions (MAE 2.3); `\"modeled\"` means a good-faith climate-based extension without an equivalent ground-truth fit yet -- always surface this distinction to the user, never flatten it.",
+      "List every allergen allergy-locator models (id, label, category, confidence). `confidence: \"personal-fit\"` (grass only) means fit to ONE person's logged reactions (MAE 2.3 on that person), not tested on anyone else; `\"modeled\"` means a good-faith climate-based extension with no reaction fit at all -- always surface this distinction to the user, never flatten it.",
     inputSchema: {},
   },
   async () => textResult(ALLERGENS),
@@ -72,7 +80,7 @@ server.registerTool(
   {
     title: "Get allergy severity for one allergen in one city",
     description:
-      "Real severity (0-100, higher = worse) for a specific allergen in a specific city, using allergy-locator's actual scoring engine -- the validated grass model or the honestly-labeled modeled allergens. Returns the tier, confidence level, and a plain-English `why`. Optionally scoped to a specific month (1-12) for seasonal variation.",
+      "Real severity (0-100, higher = worse) for a specific allergen in a specific city, using allergy-locator's actual scoring engine -- the grass model (fit to one person's reactions) or the honestly-labeled modeled allergens. Returns the tier, confidence level, a plain-English `why`, and a `notice` (not medical advice) to pass on to the user. Optionally scoped to a specific month (1-12) for seasonal variation.",
     inputSchema: {
       cityId: z.string().describe("A city id from list_cities, e.g. \"new-york-ny\""),
       allergenId: z.string().describe("An allergen id from list_allergens, e.g. \"grass\""),
@@ -86,9 +94,9 @@ server.registerTool(
     }
     const result = getSeverity(allergenId, cityId, month);
     if (!result) {
-      return textResult({ cityId, allergenId, month: month ?? null, result: null, note: "No data for this allergen in this city -- a real gap, not a fabricated score." });
+      return scoreResult({ cityId, allergenId, month: month ?? null, result: null, note: "No data for this allergen in this city -- a real gap, not a fabricated score." });
     }
-    return textResult({ cityId, allergenId, month: month ?? null, ...result });
+    return scoreResult({ cityId, allergenId, month: month ?? null, ...result });
   },
 );
 
@@ -97,7 +105,7 @@ server.registerTool(
   {
     title: "Get a personalized composite score for a city",
     description:
-      "Combines a full sensitivity profile (allergen id -> 0-100 sensitivity) into one personalized 0-100 score for a city, using allergy-locator's real noisy-OR compounding-risk formula (not a diluted average) -- the same math the live map's \"My map\" mode uses. Returns the blended value plus a per-allergen breakdown of what's driving it.",
+      "Combines a full sensitivity profile (allergen id -> 0-100 sensitivity) into one personalized 0-100 score for a city, using allergy-locator's real noisy-OR compounding-risk formula (not a diluted average) -- the same math the live map's \"My map\" mode uses. Returns the blended value, a per-allergen breakdown of what's driving it, and a `notice` (not medical advice) to pass on to the user.",
     inputSchema: {
       sensitivities: z
         .record(z.string(), z.number().min(0).max(100))
@@ -113,9 +121,9 @@ server.registerTool(
 
     const result = getComposite(sensitivities, cityId, month);
     if (!result) {
-      return textResult({ cityId, month: month ?? null, result: null, note: "No active allergen has a nonzero sensitivity, or none have data for this city." });
+      return scoreResult({ cityId, month: month ?? null, result: null, note: "No active allergen has a nonzero sensitivity, or none have data for this city." });
     }
-    return textResult({ cityId, month: month ?? null, ...result });
+    return scoreResult({ cityId, month: month ?? null, ...result });
   },
 );
 
@@ -124,7 +132,7 @@ server.registerTool(
   {
     title: "Generate a full best-place/best-time report",
     description:
-      "Runs a sensitivity profile against the FULL 168-city x 12-month matrix and returns: the single best time+place, a ranked avoid-list, seasonal windows for the best cities, and the complete ranking for every city with data (not a top-5 excerpt). This is the real report the live map's \"Generate report\" button produces.",
+      "Runs a sensitivity profile against the FULL 168-city x 12-month matrix and returns: the single best time+place, a ranked avoid-list, seasonal windows for the best cities, and the complete ranking for every city with data (not a top-5 excerpt). This is the real report the live map's \"Generate report\" button produces, plus a `notice` (not medical advice) to pass on to the user.",
     inputSchema: {
       sensitivities: z
         .record(z.string(), z.number().min(0).max(100))
@@ -137,7 +145,7 @@ server.registerTool(
 
     const report = generateReport(sensitivities);
     if (!report) return errorResult("No allergen has a nonzero sensitivity -- nothing to report on.");
-    return textResult(report);
+    return scoreResult(report);
   },
 );
 

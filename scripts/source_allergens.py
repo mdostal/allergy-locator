@@ -4,8 +4,8 @@ allergens beyond the original 15-species author panel (data/species-ranges.json)
 per the user's explicit correction: "not 15 known allergens, ALL KNOWN... WE PULL
 ALL ALLERGY DATA WE HAVE."
 
-Every entry here is confidence="modeled" (never "validated" — only grass, scored by
-scripts/gen_spine.py against real ground-truth reactions, earns that label). Sources
+Every entry here is confidence="modeled" (never "personal-fit" — only grass, fit by
+scripts/gen_spine.py to one person's logged reactions, carries that label). Sources
 and methodology are documented in data/allergens-scoring.md.
 
 Presence + baseline severity are derived from each city's Koppen climate zone

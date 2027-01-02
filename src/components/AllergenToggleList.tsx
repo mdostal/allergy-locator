@@ -128,9 +128,12 @@ export function AllergenToggleList({ active, onToggle, onToggleGroup, onClearAll
                         <span className="shrink-0 text-xs text-text-muted">(modeled)</span>
                       )}
                     </label>
-                    {allergen.confidence === "validated" && (
-                      <span className="shrink-0 rounded-full bg-[var(--badge-validated-bg)] px-2 py-0.5 text-xs font-medium text-[var(--badge-validated-fg)]">
-                        validated
+                    {allergen.confidence === "personal-fit" && (
+                      <span
+                        className="shrink-0 rounded-full bg-[var(--badge-personal-fit-bg)] px-2 py-0.5 text-xs font-medium text-[var(--badge-personal-fit-fg)]"
+                        title="Fit to one person's logged reactions, not tested on anyone else"
+                      >
+                        fit to 1 person
                       </span>
                     )}
                   </div>

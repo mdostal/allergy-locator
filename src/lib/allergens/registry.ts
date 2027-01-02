@@ -9,7 +9,7 @@
 import allergensData from "@data/allergens.json";
 import { baseColorForIndex } from "@/lib/severity/palette";
 
-export type AllergenConfidence = "validated" | "modeled";
+export type AllergenConfidence = "personal-fit" | "modeled";
 export type AllergenCategory = "grass" | "weed" | "tree" | "mold";
 
 export interface AllergenDef {
@@ -17,10 +17,10 @@ export interface AllergenDef {
   label: string;
   category: AllergenCategory;
   /**
-   * "validated" = fit against real, lived ground-truth reactions (currently only
-   * grass, MAE 2.3 per data/allergy-scoring.md). "modeled" = a good-faith extension
-   * of the same method without an equivalent ground-truth fit yet. Never flatten
-   * this distinction in the UI.
+   * "personal-fit" = fit to ONE person's logged reactions (currently only grass,
+   * MAE 2.3 on that person per data/allergy-scoring.md); not tested on anyone
+   * else. "modeled" = a good-faith extension of the same method with no reaction
+   * fit at all. Never flatten this distinction in the UI.
    */
   confidence: AllergenConfidence;
   /** Base hue for this allergen's sequential severity ramp (Mode 1). Derived from
@@ -34,7 +34,7 @@ const GRASS: AllergenDef = {
   id: "grass",
   label: "Grass",
   category: "grass",
-  confidence: "validated",
+  confidence: "personal-fit",
   color: baseColorForIndex(0, TOTAL_COUNT),
 };
 

@@ -195,7 +195,7 @@ CITIES = [
 # ---------------------------------------------------------------------------
 # Score = base_season_climate + turf_boost + arid_weed + elevation_discount
 #         + coastal_nudge, then a gentle top compression (>92) to avoid a ceiling
-#         pileup. Fitted to a real grass-dominant person's validated reactions.
+#         pileup. Fitted to one real grass-dominant person's logged reactions.
 # Two variants are scored against the anchors; the better-fitting one ships.
 #   A = moderate turf boost   B = heavy turf + grass-seed-valley boost (SHIPPED)
 # ---------------------------------------------------------------------------
@@ -217,7 +217,7 @@ VARIANTS = {
 }
 SHIP = "B"
 
-# Ground-truth anchors: a real grass-dominant person's validated 0-100 reactions.
+# Ground-truth anchors: one real grass-dominant person's logged 0-100 reactions.
 # (Honolulu is directional-only — coastal beach moderation — not a hard anchor.)
 ANCHORS = {
     "flagstaff-az": 8, "sundance-wy": 8, "rapid-city-sd": 8, "durango-co": 13,

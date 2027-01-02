@@ -27,7 +27,7 @@ describe("Mode 2 — personalized composite", () => {
   });
 
   it("author's example preset produces a recognizable grass-dominant result", () => {
-    // Austin is grass-belt "worst" tier (91) in the validated data -- the author's
+    // Austin is grass-belt "worst" tier (91) in the grass data -- the author's
     // real panel (heavy grass, moderate weeds, quiet boxelder) should land high.
     const austin = getComposite(authorPreset.sensitivities, "austin-tx");
     expect(austin).not.toBeNull();

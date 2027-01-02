@@ -32,10 +32,10 @@ wins the real decision — livable, on my Omaha→Wyoming path, near Rapid City 
 |---|---|---|
 | **Omaha NE** | LOW | Short season, hard winter reset, ragweed-negative bonus. My bridge. |
 | **Appleton WI** | LOW | Cold, hard reset, short season. |
-| **Kalispell MT** | LOW–MOD | Fine overall — but I sneezed near the maintained grassy area. (validated) |
-| **Coconino AZ** | ~ZERO | Felt great. High dry pine. (validated) |
-| **Carlsbad NM** | HIGH | Grass-light but miserable — desert chenopod/amaranth + dust. (validated) |
-| **Phoenix / Mesa AZ** | HIGH | Overseeded Bermuda + winter rye = my top allergens (validated "rough"). Toddler: ~5 months too hot outdoors + dust/ozone — pools yes, parks no. |
+| **Kalispell MT** | LOW–MOD | Fine overall — but I sneezed near the maintained grassy area. (matched my reaction) |
+| **Coconino AZ** | ~ZERO | Felt great. High dry pine. (matched my reaction) |
+| **Carlsbad NM** | HIGH | Grass-light but miserable — desert chenopod/amaranth + dust. (matched my reaction) |
+| **Phoenix / Mesa AZ** | HIGH | Overseeded Bermuda + winter rye = my top allergens (matched: "rough"). Toddler: ~5 months too hot outdoors + dust/ozone — pools yes, parks no. |
 | **Florida — Ft Myers / Estero** | WORST | Subtropical: grass year-round, no reset, saturated turf + golf. |
 
 ## The read

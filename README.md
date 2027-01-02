@@ -62,7 +62,7 @@ and more. See [`mcp-server/README.md`](mcp-server/README.md) for setup.
 
 [`.claude/skills/allergy-locator/SKILL.md`](.claude/skills/allergy-locator/SKILL.md)
 teaches an agent when to reach for the MCP tools vs. plain URL construction above,
-and carries the non-negotiable framing (directional not medical, validated vs.
+and carries the non-negotiable framing (directional not medical, fit-to-one-person vs.
 modeled confidence, presence ≠ severity) into every response instead of relying
 on general pollen knowledge.
 

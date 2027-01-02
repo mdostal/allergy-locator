@@ -2,8 +2,8 @@
  * Season-position scoring (story s6): a month-indexed multiplier applied on top of
  * each allergen's existing annual severity score, treating the annual score as
  * that allergen's PEAK-season severity for the city's climate zone (a defensible
- * reading: the validated grass formula was fit against lived, in-season
- * experience). This is new modeling work grounded in general, well-established
+ * reading: the grass formula was fit to one person's lived, in-season
+ * reactions). This is new modeling work grounded in general, well-established
  * pollen phenology patterns (grass/tree/weed seasonal timing by climate zone is
  * standard aerobiology/agricultural-extension knowledge — see e.g. the season-
  * length sources already cited in docs/MODEL-NOTES.md: Anderegg 2021, Zhang-

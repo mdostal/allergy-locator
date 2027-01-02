@@ -51,7 +51,7 @@ didn't have, or (b) leaving central Austin for a suburb/rural market — i.e., t
 
 ---
 
-## The real Texas childcare gradient (validates the hypothesis)
+## The real Texas childcare gradient (confirms the hypothesis)
 
 The user's felt gradient was **Tyler ~$400 · Whitewright ~$500 · Round Rock ~$1,200 ·
 central Austin ~$2,000**. With real 2025–2026 numbers that gradient is **essentially

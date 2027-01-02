@@ -15,7 +15,7 @@ import { ALLERGENS } from "@/lib/allergens/registry";
 // Common lab-report species/synonyms that don't literally match a registry
 // label but should confidently resolve to one of our ids. Grass species not
 // individually modeled (Bermuda, Bahia, Johnson, Rye, Timothy, Kentucky Blue,
-// etc.) all roll up to the validated "grass" umbrella -- consistent with how
+// etc.) all roll up to the single "grass" umbrella -- consistent with how
 // the app's own grass model already treats grass as one combined category.
 const ALIASES: Record<string, string> = {
   "bermuda grass": "grass",

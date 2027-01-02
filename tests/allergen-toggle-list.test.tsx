@@ -11,7 +11,7 @@ import { render, screen } from "@testing-library/react";
  */
 vi.mock("@/lib/allergens/registry", () => ({
   ALLERGENS: [
-    { id: "grass", label: "Grass", category: "grass", confidence: "validated", color: "#16a34a" },
+    { id: "grass", label: "Grass", category: "grass", confidence: "personal-fit", color: "#16a34a" },
     { id: "fake-allergen", label: "Fake Allergen", category: "weed", confidence: "modeled", color: "#0ea5e9" },
   ],
 }));
@@ -28,8 +28,14 @@ describe("AllergenToggleList (data-driven loop proof)", () => {
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
   });
 
-  it("labels modeled (non-validated) allergens distinctly", () => {
+  it("labels modeled allergens distinctly", () => {
     render(<AllergenToggleList active={new Set()} onToggle={() => {}} />);
     expect(screen.getByText("(modeled)")).toBeInTheDocument();
+  });
+
+  it("labels grass as fit to one person, never as validated", () => {
+    render(<AllergenToggleList active={new Set()} onToggle={() => {}} />);
+    expect(screen.getByText("fit to 1 person")).toBeInTheDocument();
+    expect(screen.queryByText(/validated/i)).not.toBeInTheDocument();
   });
 });
