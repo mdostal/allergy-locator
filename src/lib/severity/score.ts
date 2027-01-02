@@ -27,9 +27,9 @@ function tierForValue(value: number): SeverityTier {
 }
 
 /**
- * Per-allergen, per-city severity. Grass reads the already-validated,
- * ground-truth-fit values from data/allergy-scores.json (MAE 2.3 — see
- * data/allergy-scoring.md). Every other allergen reads data/allergens.json
+ * Per-allergen, per-city severity. Grass reads the values fit to one
+ * person's logged reactions from data/allergy-scores.json (MAE 2.3 on that
+ * person — see data/allergy-scoring.md). Every other allergen reads data/allergens.json
  * (story s3) and is always `confidence: "modeled"` — never silently reported
  * with grass's rigor.
  *
@@ -83,7 +83,7 @@ export function getSeverity(
     return {
       value,
       tier: month ? tierForValue(value) : (entry.tier as SeverityTier),
-      confidence: "validated",
+      confidence: "personal-fit",
       why: entry.why,
       components: {
         base_season_climate: entry.base_season_climate,

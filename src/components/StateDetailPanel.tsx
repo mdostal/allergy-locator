@@ -116,7 +116,12 @@ export function StateDetailPanel({ cityId, mode, activeAllergenIds, sensitivitie
                     </span>
                     {severity.confidence === "modeled" && (
                       <span className="ml-1.5 text-xs text-text-muted">
-                        — modeled, not ground-truth-validated
+                        — modeled, not fit to anyone&apos;s reactions
+                      </span>
+                    )}
+                    {severity.confidence === "personal-fit" && (
+                      <span className="ml-1.5 text-xs text-text-muted">
+                        — fit to one person&apos;s reactions, not medical advice
                       </span>
                     )}
                   </p>

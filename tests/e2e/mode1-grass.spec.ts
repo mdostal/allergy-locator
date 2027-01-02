@@ -7,7 +7,7 @@ test("toggling grass colors the map and shows city detail on click", async ({ pa
   await expect(grassToggle).toBeVisible();
   await grassToggle.check();
 
-  // Austin, TX is the "worst" tier for grass per the validated ground-truth data.
+  // Austin, TX is the "worst" tier for grass per the grass data fit to the author's reactions.
   const austin = page.getByRole("button", { name: /Austin, TX/ }).first();
   await expect(austin).toBeVisible();
   await austin.click();

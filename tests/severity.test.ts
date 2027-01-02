@@ -4,17 +4,17 @@ import { hasAllergen } from "@/lib/severity/gate";
 import { getSeverity } from "@/lib/severity/score";
 
 describe("allergen registry", () => {
-  it("contains grass, the flagship validated allergen", () => {
+  it("contains grass, the one allergen fit to a person's reactions", () => {
     const grass = ALLERGENS.find((a) => a.id === "grass");
     expect(grass).toBeDefined();
-    expect(grass?.confidence).toBe("validated");
+    expect(grass?.confidence).toBe("personal-fit");
   });
 
   it("comprehensively exceeds the original 15-species list (story s3/s4)", () => {
     expect(ALLERGENS.length).toBeGreaterThan(15);
   });
 
-  it("every non-grass allergen is confidence: modeled, never validated", () => {
+  it("every non-grass allergen is confidence: modeled, never personal-fit", () => {
     for (const allergen of ALLERGENS) {
       if (allergen.id === "grass") continue;
       expect(allergen.confidence).toBe("modeled");
@@ -46,7 +46,7 @@ describe("grass severity — ground-truth oracle (data/allergy-scoring.md)", () 
     const result = getSeverity("grass", cityId);
     expect(result).not.toBeNull();
     expect(result?.tier).toBe(expectedTier);
-    expect(result?.confidence).toBe("validated");
+    expect(result?.confidence).toBe("personal-fit");
   });
 
   it("returns a plain-English why and component breakdown", () => {

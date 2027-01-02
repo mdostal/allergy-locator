@@ -18,8 +18,8 @@ test("grass ground-truth tiers hold at each city's own peak month, across 3+ dis
   const cases: Array<[string, string, string]> = [
     // [city button name, month value, documented tier text from MY-ANSWER.md]
     ["Salt Lake City, UT", "6", "moderate"], // BSk zone, June peak -- "dry reputation, but an irrigated valley -- turf trap"
-    ["Flagstaff, AZ", "7", "near-zero"], // Dsb zone, July peak -- "felt great. High dry pine. (validated)"
-    ["Carlsbad, NM", "6", "high"], // BWk zone, June peak -- "grass-light but miserable -- desert weed + dust (validated)"
+    ["Flagstaff, AZ", "7", "near-zero"], // Dsb zone, July peak -- "felt great. High dry pine. (matched my reaction)"
+    ["Carlsbad, NM", "6", "high"], // BWk zone, June peak -- "grass-light but miserable -- desert weed + dust (matched my reaction)"
   ];
 
   for (const [cityName, month, tier] of cases) {

@@ -24,8 +24,8 @@
   --brand-bright: #22c55e;
   --accent-teal: #0f766e;
 
-  --badge-validated-bg: #dcfce7;
-  --badge-validated-fg: #14532d;
+  --badge-personal-fit-bg: #dcfce7;
+  --badge-personal-fit-fg: #14532d;
   --badge-modeled-bg: #fef3c7;
   --badge-modeled-fg: #78350f;
   --danger-fg: #b91c1c;
@@ -56,8 +56,8 @@
   --brand-bright: #4ade80;
   --accent-teal: #5eead4;
 
-  --badge-validated-bg: #12301e;
-  --badge-validated-fg: #86efac;
+  --badge-personal-fit-bg: #12301e;
+  --badge-personal-fit-fg: #86efac;
   --badge-modeled-bg: #33220b;
   --badge-modeled-fg: #fcd34d;
   --danger-fg: #fca5a5;

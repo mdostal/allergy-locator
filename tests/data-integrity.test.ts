@@ -10,13 +10,13 @@ describe("data/allergens.json integrity", () => {
       expect(allergen.id).toBeTruthy();
       expect(allergen.label).toBeTruthy();
       expect(["grass", "weed", "tree", "mold"]).toContain(allergen.category);
-      expect(["validated", "modeled"]).toContain(allergen.confidence);
+      expect(["personal-fit", "modeled"]).toContain(allergen.confidence);
     }
   });
 
-  it("no NAB-derived confidence: every entry here is modeled, not validated", () => {
+  it("no NAB-derived confidence: every entry here is modeled, not personal-fit", () => {
     // This file covers only the comprehensive-expansion allergens (story s3).
-    // Grass's validated data lives separately in data/allergy-scores.json.
+    // Grass's personal-fit data lives separately in data/allergy-scores.json.
     for (const allergen of allergensData.allergens) {
       expect(allergen.confidence).toBe("modeled");
     }
