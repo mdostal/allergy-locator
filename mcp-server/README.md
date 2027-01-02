@@ -15,12 +15,18 @@ already bundled into the shipped app. Runs entirely locally; no API key, no serv
 | Tool | What it does |
 |---|---|
 | `list_cities` | All 168 spine cities (id, lat/lon, climate zone) |
-| `list_allergens` | All modeled allergens (id, label, category, validated/modeled confidence) |
+| `list_allergens` | All modeled allergens (id, label, category, personal-fit/modeled confidence) |
 | `get_allergy_severity` | Real severity (0–100) for one allergen in one city, optionally by month |
 | `get_composite_score` | Blends a full sensitivity profile into one personalized score for a city (the real noisy-OR formula, not a diluted average) |
 | `generate_report` | Full 168-city × 12-month report: best time+place, avoid-list, seasonal windows, complete ranking |
 | `build_shareable_url` | A real, clickable URL to the live map pre-loaded with a given view |
 | `get_city` / `get_allergen` | Look up one record by id |
+
+**Not medical advice.** The grass score is fit to one person's logged reactions and
+has not been tested on anyone else; every other allergen is modeled from climate and
+flora data. Every score and report (`get_allergy_severity`, `get_composite_score`,
+`generate_report`) carries a `notice` field saying so; pass it on to the user. The
+text lives in `src/notice.ts`, and the test suite fails if a scoring tool omits it.
 
 Every tool returns a real error (not a fabricated result) for an unknown city or
 allergen id — always call `list_cities`/`list_allergens` first if you don't already
@@ -42,8 +48,8 @@ Code's `.mcp.json`):
 }
 ```
 
-(A packaged `npx @allergy-locator/mcp-server` install isn't published yet — point
-directly at a local checkout for now.)
+(A packaged `npx` install isn't published yet, and the package name is not final: it
+lives only in `package.json`. Point directly at a local checkout for now.)
 
 ## Development
 

@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
+import { NON_SCORING_TOOLS, NOT_MEDICAL_ADVICE, SCORING_TOOLS } from "../src/notice";
+
 /**
  * Spins up the REAL server as a child process over the REAL MCP stdio
  * protocol (not a mocked/in-process call) -- the point of this server is
@@ -58,16 +60,16 @@ describe("allergy-locator MCP server", () => {
     const allergens = JSON.parse(textOf(result));
     expect(allergens.length).toBeGreaterThan(20);
     const grass = allergens.find((a: { id: string }) => a.id === "grass");
-    expect(grass.confidence).toBe("validated");
+    expect(grass.confidence).toBe("personal-fit");
   });
 
-  it("get_allergy_severity returns the real validated grass score for a real city", async () => {
+  it("get_allergy_severity returns the real grass score for a real city", async () => {
     const result = await client.callTool({
       name: "get_allergy_severity",
       arguments: { cityId: "new-york-ny", allergenId: "grass" },
     });
     const data = JSON.parse(textOf(result));
-    expect(data.confidence).toBe("validated");
+    expect(data.confidence).toBe("personal-fit");
     expect(data.value).toBeGreaterThanOrEqual(0);
     expect(data.value).toBeLessThanOrEqual(100);
   });
@@ -152,5 +154,59 @@ describe("allergy-locator MCP server", () => {
     const result = await client.callTool({ name: "get_allergen", arguments: { allergenId: "grass" } });
     const allergen = JSON.parse(textOf(result));
     expect(allergen.label).toBe("Grass");
+  });
+
+  it("no tool description calls a score validated", async () => {
+    const { tools } = await client.listTools();
+    for (const tool of tools) {
+      expect(`${tool.title ?? ""} ${tool.description ?? ""}`, tool.name).not.toMatch(/validated/i);
+    }
+  });
+});
+
+/**
+ * Every score and report must carry the not-medical-advice notice. A new
+ * tool has to be classified below before this suite passes, and a scoring
+ * tool has to have a sample call here, so no score can slip out unlabeled.
+ */
+describe("not-medical-advice notice", () => {
+  const SAMPLE_CALLS: Record<string, Array<Record<string, unknown>>> = {
+    get_allergy_severity: [
+      { cityId: "new-york-ny", allergenId: "grass" },
+      { cityId: "new-york-ny", allergenId: "ragweed", month: 8 },
+    ],
+    get_composite_score: [
+      { sensitivities: { grass: 80, ragweed: 40 }, cityId: "new-york-ny" },
+      { sensitivities: { grass: 0 }, cityId: "new-york-ny" },
+    ],
+    generate_report: [{ sensitivities: { grass: 80 } }],
+  };
+
+  it("every tool is classified as scoring or non-scoring", async () => {
+    const { tools } = await client.listTools();
+    const classified = new Set([...SCORING_TOOLS, ...NON_SCORING_TOOLS]);
+    for (const tool of tools) {
+      expect(classified.has(tool.name), `${tool.name} is not classified in src/notice.ts`).toBe(true);
+    }
+  });
+
+  it("every scoring tool has a sample call in this test", () => {
+    for (const name of SCORING_TOOLS) {
+      expect(SAMPLE_CALLS[name]?.length ?? 0, `${name} has no sample call`).toBeGreaterThan(0);
+    }
+  });
+
+  it.each(SCORING_TOOLS)("%s returns the notice with every result", async (name) => {
+    for (const args of SAMPLE_CALLS[name] ?? []) {
+      const result = await client.callTool({ name, arguments: args });
+      expect(result.isError, `${name} ${JSON.stringify(args)}`).toBeFalsy();
+      const data = JSON.parse(textOf(result));
+      expect(data.notice, `${name} ${JSON.stringify(args)}`).toBe(NOT_MEDICAL_ADVICE);
+    }
+  });
+
+  it("the notice says not medical advice and does not call the score validated", () => {
+    expect(NOT_MEDICAL_ADVICE).toMatch(/not medical advice/i);
+    expect(NOT_MEDICAL_ADVICE).not.toMatch(/validated/i);
   });
 });
