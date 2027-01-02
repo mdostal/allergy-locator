@@ -1,6 +1,6 @@
 # About Allergy Locator — draft 2
 
-*(Second draft. Same thesis as `ABOUT.md`, but led by the lived-places validation — the "I tested
+*(Second draft. Same thesis as `ABOUT.md`, but led by the lived-places check — the "I tested
 it against my own life" hook. Pick whichever opening runs better in the content.)*
 
 **Pick your allergens. See where in the US you can actually breathe — scored against your real

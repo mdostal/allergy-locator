@@ -8,7 +8,7 @@ carries no scores and is not modified by scoring).
 ## What the score means
 A 0–100 **grass-dominant severity** estimate: how rough a place is likely to be
 for a person whose reactive allergen is **grass pollen**, with **ragweed, cedar/
-juniper, oak, elm, and mold suppressed** (validated negative on a real skin
+juniper, oak, elm, and mold suppressed** (negative on one real person's skin
 panel). Higher = worse. It is deliberately *not* a generic pollen index — those
 are dominated by species this profile doesn't react to.
 
@@ -99,7 +99,9 @@ recalibration set out to fix. The generator recomputes both MAEs on every run
 and asserts the lower-error variant is the one it ships.
 
 ## Ground-truth fit
-Anchored to a real grass-dominant person's validated 0–100 reactions:
+Anchored to one real grass-dominant person's logged 0–100 reactions. The fit
+below is to that one person only; it has not been tested on anyone else, so the
+score is a directional estimate, not a clinically tested measure and not medical advice:
 
 | place | target | model (B) |
 |-------|-------:|----------:|
@@ -125,7 +127,7 @@ moderate 35–64, high 65–88, worst > 88.
 - **Grass-seed-valley severity** — AAFA city rankings (Boise #1, Provo, Ogden,
   Spokane, SLC, Colorado Springs cluster at the top = irrigated grass-seed
   valleys, not the humid South alone).
-- **Arid-SW weed/dust layer** — road-trip validation notes referenced in
+- **Arid-SW weed/dust layer** — road-trip reaction notes referenced in
   `docs/MODEL-NOTES.md`.
 - **Ground-truth anchors** — the traveler's own logged reactions.
 

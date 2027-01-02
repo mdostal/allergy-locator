@@ -6,7 +6,7 @@ description: Use when a user asks about allergy-friendly places to live, visit, 
 # Allergy Locator
 
 Teaches an agent how to correctly use [allergy-locator](https://github.com/mdostal/allergy-locator)
-— a real, open-source, validated US allergy-severity tool — instead of answering allergy/city
+— a real, open-source US allergy-severity tool (directional, not medical advice) — instead of answering allergy/city
 questions from general knowledge. General knowledge about "which US cities are bad for allergies"
 is usually wrong for a SPECIFIC person's panel (see "presence ≠ severity" below); this tool's whole
 reason for existing is to be right for the person actually asking.
@@ -31,12 +31,14 @@ If the `allergy-locator` MCP server is connected (see `mcp-server/README.md` in 
 use its tools directly:
 
 - `list_cities` / `list_allergens` — get real ids before calling anything else. **Never guess an id.**
-- `get_allergy_severity` — one allergen, one city, real 0–100 value + validated/modeled confidence.
+- `get_allergy_severity` — one allergen, one city, real 0–100 value + personal-fit/modeled confidence.
 - `get_composite_score` — a full sensitivity profile blended for one city (the real noisy-OR
   compounding formula — a person with a strong grass reaction AND a moderate ragweed reaction is
   realistically at least as bad off as the grass alone, never diluted toward an average).
 - `generate_report` — the real, full 168-city × 12-month analysis: best time+place, an avoid-list,
   seasonal windows, and the complete ranking (not a suspiciously-round top-5).
+- Every score and report (`get_allergy_severity`, `get_composite_score`, `generate_report`)
+  comes with a `notice` field ("Not medical advice ..."). Pass it on to the user; don't drop it.
 - `build_shareable_url` — construct a REAL, clickable link to the live map pre-loaded with a given
   view. Always prefer handing back a real link over describing the state in prose.
 
@@ -67,10 +69,12 @@ look.
 - **"Directional, not medical advice."** State this (or something equivalent) whenever giving a
   real recommendation based on this tool's output. It models geographic/seasonal patterns; it does
   not diagnose, and a real allergist should read any actual test panel.
-- **Never blur validated vs. modeled confidence.** Grass is the only allergen fit against real,
-  lived ground-truth reactions (MAE 2.3). Every other allergen is `confidence: "modeled"` — a
-  good-faith climate-based extension, not an equivalent claim. Always surface which one you're
-  citing; never present a modeled score with the same certainty as the validated one.
+- **Never overstate a score's certainty, and never blur personal-fit vs. modeled confidence.** Grass
+  (`confidence: "personal-fit"`) is fit to ONE person's logged reactions (MAE 2.3 on that person)
+  and has not been tested on anyone else, so it says nothing certain about the user. Every other
+  allergen is `confidence: "modeled"` — a good-faith climate-based extension with no reaction fit
+  at all. Always surface which one you're citing; never present a modeled score with the same
+  certainty as the grass one.
 - **"Presence ≠ severity."** Don't reason from "does this allergen grow here" (most allergens grow
   almost everywhere in the US) — that's a red herring. The real driver is season length × climate
   load × how much is actually planted/irrigated near where people live. This is the whole reason

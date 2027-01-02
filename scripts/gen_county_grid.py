@@ -7,7 +7,7 @@ we need... ALL allergy data we have."
 
 This does NOT touch or replace the 168 authoritative, hand-curated,
 grass-ground-truth-fit cities in data/cities.json / data/allergy-scores.json
--- those stay exactly as validated. This is an ADDITIONAL, honestly-labeled
+-- those stay exactly as they are. This is an ADDITIONAL, honestly-labeled
 "modeled" sample set that only feeds the heatmap's spatial interpolation,
 giving it real data to interpolate FROM in the vast area between named
 cities instead of guessing across hundreds of miles.

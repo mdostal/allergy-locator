@@ -11,7 +11,7 @@ An open-source, interactive US map. You pick your allergens (or load an allergy-
 ## Data (all open; nothing proprietary in the client)
 - **Core (ZERO keys): USDA PLANTS** species→US-state ranges + **GBIF** occurrence — **pre-baked to static JSON at build time**, committed to `data/`. No runtime API call, no key, for the core map. (USDA = public domain; GBIF = CC-BY, attribute.)
 - **Severity / season shading:** Anderegg 2021 (PNAS) + Zhang-Steiner 2022 (Nat. Comms.) — static, open-access, attribute.
-- **⭐ Urban/planted-grass weighting (from real-world validation):** native range isn't enough — Mathew reacts to **irrigated / maintained / planted grass** (lawns, parks, desert suburbs) even in "low-allergen" regions. The model must flag developed/irrigated turf, not just native species ranges.
+- **⭐ Urban/planted-grass weighting (from the author's real-world reactions):** native range isn't enough — Mathew reacts to **irrigated / maintained / planted grass** (lawns, parks, desert suburbs) even in "low-allergen" regions. The model must flag developed/irrigated turf, not just native species ranges.
 - **Reference/QA only — NOT embedded (reuse restricted):** AAAAI/NAB, BONAP. Link, don't ship.
 - **Optional "live current conditions" toggle:** Google Pollen API — see Key Safety. **Off by default;** the core tool works fully without it.
 
@@ -39,7 +39,7 @@ LICENSE (MIT) · README (what it is + attribution + "not medical advice") · CON
 ## Next-phase requirements — architect for these in v1
 This tool is Phase 1 of a multi-dimension livability atlas (see `docs/ROADMAP.md`). **v1 must not box out what's coming:**
 - **Heatmap/overlay-ready engine, not discrete dots.** The map takes a **value-surface + a confidence-surface** per dimension. Build it gradient-capable now; retrofitting dots→heatmap later is a rewrite.
-- **Granularity: county/raster, never state fills.** Intra-state spread is the whole point (NYC ≠ Rochester). The 168-city spine is labeled anchors + validation, not the rendered surface.
+- **Granularity: county/raster, never state fills.** Intra-state spread is the whole point (NYC ≠ Rochester). The 168-city spine is labeled anchors + spot checks, not the rendered surface.
 - **Confidence is visible.** Measured cells vs interpolated best-guess cells must look different.
 - **Overlays + composite.** Later dimensions (care, cost, …) layer on the same engine; the composite is a weighted **phase-blend** of normalized surfaces. Keep each dimension's data as its own `data/*.json` on the shared spine.
 - **Transparent + tweakable scoring.** Every score decomposes into components (+ a methodology doc); weights are exposed as **user sliders** and the model is **community-tweakable** (others submit ground-truth + propose weights). Calibrate via A/B against real lived data. No score claimed as truth.

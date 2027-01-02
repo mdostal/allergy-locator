@@ -8,7 +8,7 @@ USDA ranges tell us WHERE a species *can* occur. For grass (the priority allerge
 Color by **SEVERITY**, not presence:
 1. **Grass-pollen SEASON LENGTH** — long warm-humid (South) vs short cold-winter (North) vs short dry-high (Mountain West). Source: Anderegg 2021 (PNAS), Zhang-Steiner 2022 (Nat. Comms.).
 2. **Climate suitability / load** — warm + humid = heavy grass load; cold-winter reset + arid/high = light.
-3. **⭐ Planted / irrigated / maintained turf** — real-world exposure comes from lawns, parks, and irrigated desert suburbs even where *native* grass is sparse. (Being validated against Mathew's actual road-trip reactions.) Weight developed/irrigated turf, not just native range.
+3. **⭐ Planted / irrigated / maintained turf** — real-world exposure comes from lawns, parks, and irrigated desert suburbs even where *native* grass is sparse. (Being checked against one person's — Mathew's — actual road-trip reactions.) Weight developed/irrigated turf, not just native range.
 
 **So: presence = the GATE** (does the allergen occur at all → list it on a state's click-through). **Severity = the COLOR** (season × load × climate for the selected allergens). A grass person's map should be **green in the dry-high West + cold North, red across the warm-humid grass South** — matching lived reality, not a uniform red rectangle.
 
@@ -18,7 +18,7 @@ Color by **SEVERITY**, not presence:
 - **Click a state →** list the user's allergens present there + season window + a plain-English "why."
 
 ## ⭐ Second severity axis: the arid-Southwest weed+dust layer
-Validated against real road-trip reactions (see `/Users/mdostal/Documents/work/compound-content/random/allergy-map/roadtrip-validation.md`). A grass-only model is **right** for Mesa (irrigated Bermuda/rye = rough), Coconino (clean high pine = great), and Kalispell (turf spike in an okay valley) — but it gets **Carlsbad, NM wrong**, calling it "fine" when it was miserable.
+Checked against one person's real road-trip reactions only (see `/Users/mdostal/Documents/work/compound-content/random/allergy-map/roadtrip-validation.md`). A grass-only model is **right** for Mesa (irrigated Bermuda/rye = rough), Coconino (clean high pine = great), and Kalispell (turf spike in an okay valley) — but it gets **Carlsbad, NM wrong**, calling it "fine" when it was miserable.
 
 The Carlsbad driver isn't grass — it's the **desert chenopod/amaranth weed complex** (saltbush, pigweed/amaranth, Russian thistle/kochia, greasewood) delivered at wind-blown, saturating concentration, plus **dust + bone-dry air** as non-pollen irritants. So the model needs a second layer beyond grass:
 1. **Desert weed (chenopod/amaranth) load** for the arid Southwest / high plains — weight it up even for a "moderate" weed panel, because concentration is the multiplier.

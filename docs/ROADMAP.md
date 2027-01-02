@@ -19,7 +19,7 @@ composites that overlay them so anyone can decide where to live. Open source, US
   math) with a plain-language methodology doc per dimension. It won't be perfect — so show the work
   and let people audit and adjust the weights.
 - **A/B against ground truth.** Calibrate weightings by how well they reproduce known, lived data
-  points (e.g. real validated reactions); ship the variant that best fits reality.
+  points (e.g. real logged reactions); ship the variant that best fits reality.
 - **User-adjustable & community-tweakable.** Weights are exposed as sliders users tune to their own
   body, and the open-source model invites others to submit their own ground-truth data points and
   propose weight changes. It's guesswork *made improvable* — transparent, forkable, crowd-correctable.
@@ -225,7 +225,7 @@ spread is huge (NYC ~$5k/mo vs Rochester ~$2k/mo). Two data postures per dimensi
   Interpolate between points (IDW / kriging-style) and **render a confidence layer** — measured cells
   vs interpolated-guess cells must look different so no one mistakes a guess for data.
 - **Granularity target:** **county-level (~3,143 counties) or raster — NOT state, NOT just the 168
-  cities.** The 168-city spine stays as labeled reference dots + validation anchors *on top of* the
+  cities.** The 168-city spine stays as labeled reference dots + reaction anchors *on top of* the
   surface, not as the surface itself.
 - **Composite = phase-blend:** overlays combine as a weighted blend of normalized value-surfaces
   (allergy × care × cost …), carrying the same confidence transparency through.

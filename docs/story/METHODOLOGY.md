@@ -9,11 +9,13 @@ advanced" toggle on the map) — the parameters listed as "live-adjustable"
 there genuinely recompute the map when you move them, not just relabel a
 fixed result.
 
-## Grass — the one validated model
+## Grass — fit to one person's reactions, nobody else's
 
-Grass is the only allergen fit against real, lived ground-truth reactions
-(MAE 2.3 against a documented panel of anchor cities — see `data/allergy-scoring.md`
-for the full derivation). Every city's score is:
+Grass is the only allergen fit to real, lived reactions, and they are one
+person's: the author's logged reactions in a set of anchor cities (MAE 2.3 on
+that one person — see `data/allergy-scoring.md` for the full derivation). It has
+not been tested on anyone else or checked clinically, so treat it as a
+directional estimate, not a clinically tested score and not medical advice. Every city's score is:
 
 ```
 score = base_season_climate(Koppen zone, latitude)
@@ -28,13 +30,13 @@ is the one place the model shows its full arithmetic, not just a final number.
 
 ## Every other allergen (28 species) — modeled from climate zone + presence
 
-None of the other 28 allergens have an equivalent ground-truth fit. Each is
+None of the other 28 allergens are fit to anyone's reactions at all. Each is
 scored from a Köppen-climate-zone severity table (grounded in real
 aerobiology/agricultural-extension literature — see `data/allergens-scoring.md`
 for sources per allergen, including why Cladosporium and Alternaria mold get
 genuinely different curves) plus, for 9 species with real USDA PLANTS
 state-presence data, a hard presence gate. Every one of these is labeled
-**"modeled, not ground-truth-validated"** everywhere it appears in the app —
+**"modeled, not fit to anyone's reactions"** everywhere it appears in the app —
 never silently presented with grass's rigor.
 
 ## Season-position scoring — real, per-city, day-by-day curves
